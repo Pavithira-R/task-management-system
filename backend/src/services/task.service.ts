@@ -2,6 +2,7 @@ import { prisma } from '../config/database';
 import { AppError } from '../utils/AppError';
 import { ActivityType, Role } from '@prisma/client';
 import { SocketService } from './socket.service';
+import { StorageService } from './storage.service';
 import fs from 'fs';
 
 
@@ -49,6 +50,7 @@ interface FilterTasksInput {
   status?: string;
   priority?: string;
   projectId?: number;
+  labelId?: number;
 }
 
 // ─── Valid Values ─────────────────────────────────────
@@ -80,6 +82,12 @@ export class TaskService {
               select: { id: true, name: true, email: true, status: true },
             },
           },
+        },
+        subtasks: {
+          select: { id: true, isCompleted: true },
+        },
+        labels: {
+          include: { label: { select: { id: true, name: true, color: true } } },
         },
       },
       orderBy: { createdAt: 'desc' },
@@ -323,6 +331,12 @@ export class TaskService {
           },
           orderBy: { createdAt: 'desc' },
         },
+        subtasks: {
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        },
+        labels: {
+          include: { label: { select: { id: true, name: true, color: true } } },
+        },
       },
     });
 
@@ -540,10 +554,16 @@ export class TaskService {
       throw new AppError('Only the project owner (Project Manager) can delete tasks', 403);
     }
 
-    // 3. Delete physical files from disk for task attachments
+    // 3. Delete stored files for task attachments (S3 / local storage, or legacy disk paths)
     const attachments = await prisma.attachment.findMany({ where: { taskId } });
     for (const attachment of attachments) {
-      if (fs.existsSync(attachment.fileUrl)) {
+      if (attachment.storageKey) {
+        try {
+          await StorageService.deleteFile(attachment.storageKey);
+        } catch (err) {
+          console.error('Failed to delete stored file during task cleanup:', err);
+        }
+      } else if (fs.existsSync(attachment.fileUrl)) {
         try {
           fs.unlinkSync(attachment.fileUrl);
         } catch (err) {
@@ -736,7 +756,7 @@ export class TaskService {
 
   // ─── FILTER TASKS ───────────────────────────────────
   public static async filterTasks(input: FilterTasksInput) {
-    const { userId, userRole, status, priority, projectId } = input;
+    const { userId, userRole, status, priority, projectId, labelId } = input;
 
     // Validate filters if provided
     if (status && !VALID_STATUSES.includes(status)) {
@@ -751,6 +771,7 @@ export class TaskService {
         ...(status && { status: status as any }),
         ...(priority && { priority: priority as any }),
         ...(projectId && { projectId }),
+        ...(labelId && { labels: { some: { labelId } } }),
         // If not Admin, filter by user projects membership
         ...(userRole !== Role.ADMIN && {
           project: {
@@ -773,6 +794,12 @@ export class TaskService {
               select: { id: true, name: true },
             },
           },
+        },
+        subtasks: {
+          select: { id: true, isCompleted: true },
+        },
+        labels: {
+          include: { label: { select: { id: true, name: true, color: true } } },
         },
       },
       orderBy: { createdAt: 'desc' },
