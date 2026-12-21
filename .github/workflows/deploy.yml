@@ -9,12 +9,21 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      # Deployment runs only when the server secrets are configured for this repository
+      HAS_SERVER: ${{ secrets.SERVER_HOST != '' && secrets.SERVER_SSH_KEY != '' }}
 
     steps:
+      - name: Skip deployment (no server configured)
+        if: env.HAS_SERVER != 'true'
+        run: echo "::notice::Deployment skipped. Add SERVER_HOST, SERVER_USER and SERVER_SSH_KEY secrets to enable it."
+
       - name: Checkout Code
+        if: env.HAS_SERVER == 'true'
         uses: actions/checkout@v4
 
       - name: Copy project files to server
+        if: env.HAS_SERVER == 'true'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -24,6 +33,7 @@ jobs:
           target: "/home/ubuntu/task-management-system"
 
       - name: Deploy with Docker Compose
+        if: env.HAS_SERVER == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_HOST }}
