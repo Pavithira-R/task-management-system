@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
 export const createUserSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters').trim(),
-  email: z.string().email('Please provide a valid email address').trim().toLowerCase(),
+  // Trim before validating, so surrounding spaces are removed instead of failing the checks
+  name: z.string().trim().min(2, 'Name must be at least 2 characters'),
+  email: z.string().trim().toLowerCase().email('Please provide a valid email address'),
   roleId: z.union([z.string(), z.number()]).transform((val) => Number(val)).refine((val) => [1, 2, 3].includes(val), {
     message: 'Invalid role ID provided',
   }),
