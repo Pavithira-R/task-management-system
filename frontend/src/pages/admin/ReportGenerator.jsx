@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import api from '../../services/api';
 import { jsPDF } from 'jspdf';
@@ -63,13 +63,14 @@ export default function ReportGenerator() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Reset states when entity changes
-  useEffect(() => {
+  // Switching the report type starts a fresh report with that type's default columns
+  const handleEntityChange = (newEntity) => {
+    setEntity(newEntity);
     setFilters({});
-    setSelectedColumns(ENTITIES[entity].columns.map(c => c.key));
+    setSelectedColumns(ENTITIES[newEntity].columns.map(c => c.key));
     setData([]);
     setError('');
-  }, [entity]);
+  };
 
   const handleFilterChange = (key, value) => {
     setFilters(prev => ({
@@ -171,7 +172,7 @@ export default function ReportGenerator() {
               <label className="block text-sm font-semibold text-gray-700 mb-2">Data Source</label>
               <select 
                 value={entity}
-                onChange={(e) => setEntity(e.target.value)}
+                onChange={(e) => handleEntityChange(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-[#118B95] focus:border-[#118B95] block p-3 outline-none"
               >
                 {Object.entries(ENTITIES).map(([k, v]) => (

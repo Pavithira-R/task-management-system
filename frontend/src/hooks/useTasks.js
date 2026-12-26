@@ -24,19 +24,19 @@ export function useTasks() {
   const PAGE_SIZE = 9;
 
   // ── Fetch all tasks ───────────────────────────────────────────────────────
-  const fetchTasks = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await taskService.getAllTasks();
-      setTasks(data.data || []);
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Failed to load tasks.';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // The loader shows only on first load; refreshes after edits update the list in place
+  const fetchTasks = useCallback(
+    () =>
+      taskService
+        .getAllTasks()
+        .then((data) => {
+          setTasks(data.data || []);
+          setError(null);
+        })
+        .catch((err) => setError(err.response?.data?.message || 'Failed to load tasks.'))
+        .finally(() => setLoading(false)),
+    []
+  );
 
   useEffect(() => {
     fetchTasks();

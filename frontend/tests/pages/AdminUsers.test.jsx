@@ -34,6 +34,24 @@ const renderPage = (url = '/admin/users') =>
     </MemoryRouter>
   );
 
+describe('AdminUsers user search', () => {
+  beforeEach(() => {
+    adminService.getUsersList.mockReset().mockResolvedValue({ success: true, data: [] });
+    adminService.getRegistrationRequests.mockResolvedValue({ success: true, data: [] });
+  });
+
+  it('searches when the form is submitted, not on every keystroke', async () => {
+    renderPage();
+    await waitFor(() => expect(adminService.getUsersList).toHaveBeenCalledTimes(1));
+
+    await userEvent.type(screen.getByPlaceholderText('Search name/email...'), 'raj');
+    expect(adminService.getUsersList).toHaveBeenCalledTimes(1);
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(adminService.getUsersList).toHaveBeenLastCalledWith('raj', null));
+  });
+});
+
 describe('AdminUsers access requests', () => {
   beforeEach(() => {
     adminService.getUsersList.mockResolvedValue({ success: true, data: [] });

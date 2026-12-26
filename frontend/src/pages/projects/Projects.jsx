@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
 import projectService from '../../services/projectService';
@@ -27,23 +27,22 @@ export default function Projects() {
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState(null);
 
-  const fetchProjects = async () => {
-    try {
-      setLoading(true);
-      const res = await projectService.getAllProjects();
-      if (res.success) {
-        setProjects(res.data);
-      }
-    } catch (err) {
-      console.error('Error fetching projects:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // The loader shows only on first load; later refreshes update the list in place
+  const fetchProjects = useCallback(
+    () =>
+      projectService
+        .getAllProjects()
+        .then((res) => {
+          if (res.success) setProjects(res.data);
+        })
+        .catch((err) => console.error('Error fetching projects:', err))
+        .finally(() => setLoading(false)),
+    []
+  );
 
   useEffect(() => {
     fetchProjects();
-  }, []);
+  }, [fetchProjects]);
 
   const handleCreateProject = async (e) => {
     e.preventDefault();

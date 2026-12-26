@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
@@ -112,10 +112,15 @@ export default function DashboardLayout({ children }) {
   const [hasNewMessage, setHasNewMessage] = useState(false);
   const toast = useToast();
 
+  // Opening the Messages page clears the new-message dot
+  if (location.pathname === '/messages' && hasNewMessage) {
+    setHasNewMessage(false);
+  }
+
+  // Lets the socket handler below read the current page without re-subscribing on every navigation
+  const pathnameRef = useRef(location.pathname);
   useEffect(() => {
-    if (location.pathname === '/messages') {
-      setHasNewMessage(false);
-    }
+    pathnameRef.current = location.pathname;
   }, [location.pathname]);
 
   useEffect(() => {
@@ -154,7 +159,7 @@ export default function DashboardLayout({ children }) {
       const handleGlobalMessage = (msg) => {
         // If the message is from the current user, don't show the dot
         if (msg.sender?.id === user.id) return;
-        if (location.pathname !== '/messages') {
+        if (pathnameRef.current !== '/messages') {
           setHasNewMessage(true);
         }
       };
@@ -167,7 +172,7 @@ export default function DashboardLayout({ children }) {
     }
 
     return () => unsubscribe();
-  }, [user, location.pathname]);
+  }, [user, toast]);
 
   const handleMarkAsRead = async (id) => {
     try {

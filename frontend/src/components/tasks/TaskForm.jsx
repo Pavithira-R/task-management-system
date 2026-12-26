@@ -124,8 +124,11 @@ export default function TaskForm({
     fetchMembers();
   }, [form.projectId]);
 
-  // Sync initial values when editing
-  useEffect(() => {
+  // Sync initial values when editing (compared by content, since a new object may be passed on each render)
+  const initialValuesKey = JSON.stringify(initialValues);
+  const [syncedInitialValuesKey, setSyncedInitialValuesKey] = useState(null);
+  if (initialValuesKey !== syncedInitialValuesKey) {
+    setSyncedInitialValuesKey(initialValuesKey);
     if (initialValues && Object.keys(initialValues).length > 0) {
       const formattedInitial = { ...initialValues };
       if (initialValues.assignees) {
@@ -134,7 +137,7 @@ export default function TaskForm({
       }
       setForm((prev) => ({ ...prev, ...formattedInitial }));
     }
-  }, [JSON.stringify(initialValues)]);
+  }
 
   const validate = (values) => {
     const errs = {};

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
 import taskService from '../../services/taskService';
@@ -101,27 +101,27 @@ export default function KanbanBoard() {
     fetchProjects();
   }, []);
 
-  const fetchTasks = async () => {
+  // Show the loader again when switching between "My Tasks" and a project
+  const [loadedSource, setLoadedSource] = useState(selectedSource);
+  if (selectedSource !== loadedSource) {
+    setLoadedSource(selectedSource);
     setIsLoading(true);
-    try {
-      if (selectedSource === 'my-tasks') {
-        const res = await taskService.getAllTasks();
-        setTasks(res?.data || res || []);
-      } else if (selectedSource.startsWith('project-')) {
-        const projectId = parseInt(selectedSource.split('-')[1]);
-        const res = await projectService.getProjectTasks(projectId);
-        setTasks(res?.data || res || []);
-      }
-    } catch (err) {
-      console.error('Error fetching tasks for Kanban:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  }
+
+  const fetchTasks = useCallback(() => {
+    const request = selectedSource.startsWith('project-')
+      ? projectService.getProjectTasks(parseInt(selectedSource.split('-')[1]))
+      : taskService.getAllTasks();
+
+    return request
+      .then((res) => setTasks(res?.data || res || []))
+      .catch((err) => console.error('Error fetching tasks for Kanban:', err))
+      .finally(() => setIsLoading(false));
+  }, [selectedSource]);
 
   useEffect(() => {
     fetchTasks();
-  }, [selectedSource]);
+  }, [fetchTasks]);
 
   const handleDragStart = (e, taskId) => {
     setDraggedTaskId(taskId);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import adminService from '../services/adminService';
@@ -82,21 +82,20 @@ export default function AdminUsers() {
   });
 
   // Access Requests and Logging States
-  const [activeTab, setActiveTab] = useState(() => {
-    const params = new URLSearchParams(location.search);
-    return params.get('tab') === 'requests' ? 'requests' : 'users';
-  });
+  const urlTab = new URLSearchParams(location.search).get('tab');
+  const [activeTab, setActiveTab] = useState(urlTab === 'requests' ? 'requests' : 'users');
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const tab = params.get('tab');
-    if (tab === 'requests' || tab === 'users') {
-      setActiveTab(tab);
+  // Follow ?tab=users / ?tab=requests when the link changes (e.g. from a notification)
+  const [syncedUrlTab, setSyncedUrlTab] = useState(urlTab);
+  if (urlTab !== syncedUrlTab) {
+    setSyncedUrlTab(urlTab);
+    if (urlTab === 'requests' || urlTab === 'users') {
+      setActiveTab(urlTab);
     }
-  }, [location.search]);
+  }
 
   const [requests, setRequests] = useState([]);
-  const [requestsLoading, setRequestsLoading] = useState(false);
+  const [requestsLoading, setRequestsLoading] = useState(true);
   const [approveModalOpen, setApproveModalOpen] = useState(false);
   const [requestToApprove, setRequestToApprove] = useState(null);
   const [approveRoleId, setApproveRoleId] = useState('3'); // Default Collaborator
@@ -110,64 +109,50 @@ export default function AdminUsers() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdCredentials, setCreatedCredentials] = useState(null); // { name, email, tempPassword }
 
+  // The search box only applies when submitted, not on every keystroke
+  const [appliedSearch, setAppliedSearch] = useState('');
+
   // Load users list
-  const fetchUsers = async () => {
-    setIsLoading(true);
-    try {
-      const activeFilter = statusFilter === 'all' ? null : statusFilter === 'active';
-      const data = await adminService.getUsersList(searchTerm, activeFilter);
-      if (data.success) {
-        setUsers(data.data);
-      }
-    } catch (error) {
-      console.error('Error fetching users:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const fetchUsers = useCallback(() => {
+    const activeFilter = statusFilter === 'all' ? null : statusFilter === 'active';
+    return adminService
+      .getUsersList(appliedSearch, activeFilter)
+      .then((data) => {
+        if (data.success) setUsers(data.data);
+      })
+      .catch((error) => console.error('Error fetching users:', error))
+      .finally(() => setIsLoading(false));
+  }, [appliedSearch, statusFilter]);
 
-  // Load access requests list
-  const fetchRequests = async () => {
-    setRequestsLoading(true);
-    try {
-      const data = await adminService.getRegistrationRequests();
-      if (data.success) {
-        setRequests(data.data.filter(r => r.status === 'PENDING'));
-      }
-    } catch (error) {
-      console.error('Error fetching registration requests:', error);
-    } finally {
-      setRequestsLoading(false);
-    }
-  };
+  // Load pending access requests (also keeps the tab badge up to date)
+  const fetchRequests = useCallback(
+    () =>
+      adminService
+        .getRegistrationRequests()
+        .then((data) => {
+          if (data.success) setRequests(data.data.filter(r => r.status === 'PENDING'));
+        })
+        .catch((error) => console.error('Error fetching registration requests:', error))
+        .finally(() => setRequestsLoading(false)),
+    []
+  );
 
-  // Run on tab changes & filter changes
   useEffect(() => {
-    if (activeTab === 'requests') {
-      fetchRequests();
-    } else {
-      fetchUsers();
-    }
-  }, [activeTab, statusFilter]);
+    fetchUsers();
+  }, [fetchUsers]);
 
-  // Sync request counts badge on mount
+  // Refresh requests on load and whenever the tab changes
   useEffect(() => {
-    const loadRequestsBadge = async () => {
-      try {
-        const data = await adminService.getRegistrationRequests();
-        if (data.success) {
-          setRequests(data.data.filter(r => r.status === 'PENDING'));
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    loadRequestsBadge();
-  }, []);
+    fetchRequests();
+  }, [activeTab, fetchRequests]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    fetchUsers();
+    if (searchTerm === appliedSearch) {
+      fetchUsers();
+    } else {
+      setAppliedSearch(searchTerm);
+    }
   };
 
   const handleRoleChange = async (userId, newRoleId) => {

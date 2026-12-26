@@ -1,7 +1,7 @@
 /**
  * ToastProvider.jsx — Global toast notification system
  */
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { ToastContext } from './ToastContext';
 
 let toastIdCounter = 0;
@@ -25,12 +25,16 @@ export function ToastProvider({ children }) {
     [remove]
   );
 
-  const toast = {
-    success: (msg) => add(msg, 'success'),
-    error: (msg) => add(msg, 'error'),
-    info: (msg) => add(msg, 'info'),
-    warning: (msg) => add(msg, 'warning'),
-  };
+  // Stable object, so components and effects that depend on it don't re-run whenever a toast appears
+  const toast = useMemo(
+    () => ({
+      success: (msg) => add(msg, 'success'),
+      error: (msg) => add(msg, 'error'),
+      info: (msg) => add(msg, 'info'),
+      warning: (msg) => add(msg, 'warning'),
+    }),
+    [add]
+  );
 
   const icons = {
     success: (

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
 import projectService from '../../services/projectService';
@@ -31,32 +31,41 @@ export default function ProjectDetails() {
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState(null);
 
-  const fetchProjectData = async () => {
-    try {
-      setLoading(true);
-      const res = await projectService.getProjectById(parseInt(id));
-      if (res.success) {
-        setProject(res.data.project);
-        setAnalytics(res.data.analytics);
-      }
+  // Show the full-page loader again when navigating to a different project
+  const [loadedId, setLoadedId] = useState(id);
+  if (id !== loadedId) {
+    setLoadedId(id);
+    setLoading(true);
+    setAccessDenied(false);
+  }
 
-      const tasksRes = await projectService.getProjectTasks(parseInt(id));
-      if (tasksRes.success) {
-        setTasks(tasksRes.data);
-      }
-    } catch (err) {
-      console.error('Error fetching project data:', err);
-      if (err.response?.status === 403) {
-        setAccessDenied(true);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Loads the project and its tasks; refreshes after edits update the page in place
+  const fetchProjectData = useCallback(() => {
+    const projectId = parseInt(id);
+    return projectService
+      .getProjectById(projectId)
+      .then((res) => {
+        if (res.success) {
+          setProject(res.data.project);
+          setAnalytics(res.data.analytics);
+        }
+        return projectService.getProjectTasks(projectId);
+      })
+      .then((tasksRes) => {
+        if (tasksRes.success) setTasks(tasksRes.data);
+      })
+      .catch((err) => {
+        console.error('Error fetching project data:', err);
+        if (err.response?.status === 403) {
+          setAccessDenied(true);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, [id]);
 
   useEffect(() => {
     fetchProjectData();
-  }, [id]);
+  }, [fetchProjectData]);
 
   const handleAddMember = async (e) => {
     e.preventDefault();
@@ -117,10 +126,8 @@ export default function ProjectDetails() {
   useEffect(() => {
     if (!isProjectOwner) return;
 
-    if (dropdownSearch.trim().length < 2) {
-      setAllUsers([]);
-      return;
-    }
+    // Fewer than 2 characters: the dropdown shows a hint instead of results
+    if (dropdownSearch.trim().length < 2) return;
 
     const fetchCollaborators = async () => {
       try {

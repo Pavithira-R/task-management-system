@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import DashboardLayout from '../../components/DashboardLayout';
@@ -18,33 +18,41 @@ export default function TaskDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // silent: refresh data (e.g. the activity trail) without showing the full-page loader
-  const fetchTaskDetails = async ({ silent = false } = {}) => {
-    try {
-      if (!silent) setLoading(true);
-      setError(null);
-      const res = await taskService.getTaskById(parseInt(id));
-      // In taskService.getTaskById, response structure might be res.data or direct res
-      const taskData = res.data || res;
-      setTask(taskData);
-    } catch (err) {
-      console.error('Error fetching task details:', err);
-      setError(err.response?.data?.message || 'Failed to load task details.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Show the full-page loader again when navigating to a different task
+  const [loadedId, setLoadedId] = useState(id);
+  if (id !== loadedId) {
+    setLoadedId(id);
+    setLoading(true);
+  }
+
+  // Loads the task; later refreshes (e.g. the activity trail) update the page in place
+  const fetchTaskDetails = useCallback(
+    () =>
+      taskService
+        .getTaskById(parseInt(id))
+        .then((res) => {
+          // In taskService.getTaskById, response structure might be res.data or direct res
+          setTask(res.data || res);
+          setError(null);
+        })
+        .catch((err) => {
+          console.error('Error fetching task details:', err);
+          setError(err.response?.data?.message || 'Failed to load task details.');
+        })
+        .finally(() => setLoading(false)),
+    [id]
+  );
 
   useEffect(() => {
     fetchTaskDetails();
-  }, [id]);
+  }, [fetchTaskDetails]);
 
   const handleStatusChange = async (newStatus) => {
     try {
       await taskService.updateTaskStatus(task.id, newStatus);
       setTask(prev => ({ ...prev, status: newStatus }));
       // Reload details to get the newly appended TaskActivity log
-      fetchTaskDetails({ silent: true });
+      fetchTaskDetails();
     } catch (err) {
       console.error('Error updating status:', err);
       toast.error(err.response?.data?.message || 'Failed to update status');
@@ -183,7 +191,7 @@ export default function TaskDetails() {
 
             {/* Checklist Section */}
             <div className="bg-white border border-gray-100 rounded-2xl p-5 sm:p-6 shadow-sm">
-              <SubtaskChecklist task={task} onChange={() => fetchTaskDetails({ silent: true })} />
+              <SubtaskChecklist task={task} onChange={fetchTaskDetails} />
             </div>
 
             {/* Attachments Section */}
@@ -238,7 +246,7 @@ export default function TaskDetails() {
               </div>
 
               <div className="border-b border-gray-55/65 pb-3">
-                <TaskLabelPicker task={task} onChange={() => fetchTaskDetails({ silent: true })} />
+                <TaskLabelPicker task={task} onChange={fetchTaskDetails} />
               </div>
 
               {/* Assignees list */}
