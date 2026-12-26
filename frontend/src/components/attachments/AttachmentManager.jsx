@@ -1,8 +1,8 @@
 import { useState, useEffect, useId, useRef } from 'react';
 import attachmentService from '../../services/attachmentService';
 import projectService from '../../services/projectService';
-import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../utils/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 import { subscribeToNotifications } from '../../services/socket';
 import ConfirmModal from '../ConfirmModal';
 

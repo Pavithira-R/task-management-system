@@ -3,7 +3,7 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import projectService from '../../services/projectService';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 const STATUSES = [
   { value: 'BACKLOG', label: '📝 Backlog' },

@@ -1,9 +1,8 @@
 /**
- * ToastContext.jsx — Global toast notification system
+ * ToastProvider.jsx — Global toast notification system
  */
-import { createContext, useContext, useState, useCallback, useRef } from 'react';
-
-const ToastContext = createContext(null);
+import { useState, useCallback, useRef } from 'react';
+import { ToastContext } from './ToastContext';
 
 let toastIdCounter = 0;
 
@@ -92,10 +91,4 @@ export function ToastProvider({ children }) {
       </div>
     </ToastContext.Provider>
   );
-}
-
-export function useToast() {
-  const context = useContext(ToastContext);
-  if (!context) throw new Error('useToast must be used within ToastProvider');
-  return context;
 }

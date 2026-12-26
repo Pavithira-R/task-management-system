@@ -7,7 +7,7 @@ import taskService from '../../services/taskService';
 import TaskForm from '../../components/tasks/TaskForm';
 import DeleteModal from '../../components/tasks/DeleteModal';
 import DashboardLayout from '../../components/DashboardLayout';
-import { useToast } from '../../utils/ToastContext';
+import { useToast } from '../../hooks/useToast';
 import { STATUS_CONFIG, PRIORITY_CONFIG, formatDate } from '../../utils/helpers';
 
 export default function EditTask() {

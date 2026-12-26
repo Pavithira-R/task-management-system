@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SubtaskChecklist from '../../src/components/tasks/SubtaskChecklist';
 import subtaskService from '../../src/services/subtaskService';
-import { useAuth } from '../../src/context/AuthContext';
+import { useAuth } from '../../src/hooks/useAuth';
 
 vi.mock('../../src/services/subtaskService', () => ({
   default: {
@@ -13,12 +13,12 @@ vi.mock('../../src/services/subtaskService', () => ({
   },
 }));
 
-vi.mock('../../src/context/AuthContext', () => ({
+vi.mock('../../src/hooks/useAuth', () => ({
   useAuth: vi.fn(),
 }));
 
 const toast = { error: vi.fn(), success: vi.fn() };
-vi.mock('../../src/utils/ToastContext', () => ({
+vi.mock('../../src/hooks/useToast', () => ({
   useToast: () => toast,
 }));
 

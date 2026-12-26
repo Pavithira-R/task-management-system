@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import adminService from '../services/adminService';
-import { useToast } from '../utils/ToastContext';
+import { useToast } from '../hooks/useToast';
 import ConfirmModal from '../components/ConfirmModal';
 import { formatDate } from '../utils/helpers';
 

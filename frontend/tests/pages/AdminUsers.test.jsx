@@ -20,7 +20,7 @@ vi.mock('../../src/components/DashboardLayout', () => ({
 }));
 
 const toast = { error: vi.fn(), success: vi.fn() };
-vi.mock('../../src/utils/ToastContext', () => ({
+vi.mock('../../src/hooks/useToast', () => ({
   useToast: () => toast,
 }));
 

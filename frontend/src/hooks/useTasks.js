@@ -3,7 +3,7 @@
  */
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import taskService from '../services/taskService';
-import { useToast } from '../utils/ToastContext';
+import { useToast } from '../hooks/useToast';
 import { toLabelList } from '../utils/labels';
 
 export function useTasks() {

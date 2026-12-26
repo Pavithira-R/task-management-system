@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
 import projectService from '../../services/projectService';
-import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../utils/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 import ConfirmModal from '../../components/ConfirmModal';
 
 export default function Projects() {

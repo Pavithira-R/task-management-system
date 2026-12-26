@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
 import projectService from '../../services/projectService';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import AttachmentManager from '../../components/attachments/AttachmentManager';
 import SubtaskProgress from '../../components/tasks/SubtaskProgress';
 import LabelChips from '../../components/tasks/LabelChips';
-import { useToast } from '../../utils/ToastContext';
+import { useToast } from '../../hooks/useToast';
 import ConfirmModal from '../../components/ConfirmModal';
 
 export default function ProjectDetails() {

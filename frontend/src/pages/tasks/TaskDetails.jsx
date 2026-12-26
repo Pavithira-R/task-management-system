@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import DashboardLayout from '../../components/DashboardLayout';
 import taskService from '../../services/taskService';
 import CommentSection from '../../components/comments/CommentSection';
 import AttachmentManager from '../../components/attachments/AttachmentManager';
 import SubtaskChecklist from '../../components/tasks/SubtaskChecklist';
 import TaskLabelPicker from '../../components/tasks/TaskLabelPicker';
-import { useToast } from '../../utils/ToastContext';
+import { useToast } from '../../hooks/useToast';
 
 export default function TaskDetails() {
   const { user } = useAuth();

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import commentService from '../../services/commentService';
-import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../utils/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 import ConfirmModal from '../ConfirmModal';
 
 export default function CommentSection({ taskId }) {

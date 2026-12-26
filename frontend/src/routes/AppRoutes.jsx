@@ -5,7 +5,7 @@
 import AdminUsers from '../pages/AdminUsers';
 import ReportGenerator from '../pages/admin/ReportGenerator';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 
 
 // Auth pages

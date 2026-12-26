@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../hooks/useTheme';
 import NotificationPanel from './NotificationPanel';
 import GlobalSearch from './GlobalSearch';
 import api from '../services/api';
-import { useToast } from '../utils/ToastContext';
+import { useToast } from '../hooks/useToast';
 import { subscribeToNotifications, getSocket } from '../services/socket';
 import projectService from '../services/projectService';
 
