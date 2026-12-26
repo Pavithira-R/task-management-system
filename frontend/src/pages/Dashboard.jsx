@@ -6,6 +6,25 @@ import adminService from '../services/adminService';
 import taskService from '../services/taskService';
 import projectService from '../services/projectService';
 
+const MetricCard = ({ title, value, icon, color, trend, loading }) => (
+  <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-200">
+    <div className="flex justify-between items-start mb-4">
+      <div className={`p-3 rounded-xl ${color}`}>
+        {icon}
+      </div>
+      {trend && (
+        <span className="flex items-center text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-lg">
+          ↑ {trend}
+        </span>
+      )}
+    </div>
+    <div>
+      <h3 className="text-gray-500 dark:text-slate-400 text-sm font-medium mb-1">{title}</h3>
+      <p className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">{loading ? '-' : value}</p>
+    </div>
+  </div>
+);
+
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -106,25 +125,6 @@ export default function Dashboard() {
     fetchDashboardData();
   }, [isAdmin]);
 
-  const MetricCard = ({ title, value, icon, color, trend }) => (
-    <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-200">
-      <div className="flex justify-between items-start mb-4">
-        <div className={`p-3 rounded-xl ${color}`}>
-          {icon}
-        </div>
-        {trend && (
-          <span className="flex items-center text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-lg">
-            ↑ {trend}
-          </span>
-        )}
-      </div>
-      <div>
-        <h3 className="text-gray-500 dark:text-slate-400 text-sm font-medium mb-1">{title}</h3>
-        <p className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">{loading ? '-' : value}</p>
-      </div>
-    </div>
-  );
-
   // ─── ADMIN DASHBOARD RENDER ──────────────────────────────────────────────
   if (isAdmin) {
     return (
@@ -149,19 +149,22 @@ export default function Dashboard() {
 
           {/* Admin Cards Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <MetricCard 
+            <MetricCard
+              loading={loading}
               title="Total System Users" 
               value={adminMetrics.totalUsers}
               color="bg-[#E6F5F6] text-[#118B95]"
               icon={<svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>}
             />
-            <MetricCard 
+            <MetricCard
+              loading={loading}
               title="Active Accounts" 
               value={adminMetrics.activeUsers}
               color="bg-emerald-50 text-emerald-600"
               icon={<svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             />
-            <MetricCard 
+            <MetricCard
+              loading={loading}
               title="Total Workspaces" 
               value={adminMetrics.totalProjects}
               color="bg-[#E6F5F6] text-[#2AA7B3]"
@@ -239,25 +242,29 @@ export default function Dashboard() {
 
         {/* 1. Top Cards Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <MetricCard 
+          <MetricCard
+            loading={loading}
             title="Total Projects" 
             value={metrics.totalProjects}
             color="bg-[#E6F5F6] text-[#118B95]"
             icon={<svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>}
           />
-          <MetricCard 
+          <MetricCard
+            loading={loading}
             title="Active Tasks" 
             value={metrics.activeTasks}
             color="bg-[#E6F5F6] text-[#2AA7B3]"
             icon={<svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2h2a2 2 0 002 2m-6 9l2 2 4-4" /></svg>}
           />
-          <MetricCard 
+          <MetricCard
+            loading={loading}
             title="Completed Tasks" 
             value={metrics.completedTasks}
             color="bg-green-50 text-green-600"
             icon={<svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
           />
-          <MetricCard 
+          <MetricCard
+            loading={loading}
             title="Overdue Tasks" 
             value={metrics.overdueTasks}
             color="bg-orange-50 text-orange-600"
