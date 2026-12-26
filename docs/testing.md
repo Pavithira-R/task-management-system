@@ -103,6 +103,7 @@ Test files mirror the source folders and end in `.test.ts` (backend) or `.test.j
 | Area | What the tests check |
 |---|---|
 | Admin Users page | Access Requests tab: pending count, approve with a role, reject after confirmation; user search runs on submit only |
+| Register page | Name and email checks before sending; trimmed values sent; confirmation and server error messages; link back to sign in |
 | Settings page | Text fields keep focus while typing; the show-password toggle stays on while typing |
 | `ToastProvider` | Shows toasts; gives components the same toast object every time; clear error outside the provider |
 | `SubtaskChecklist` | Adding, ticking, deleting items; undoing a tick when saving fails; read-only mode for users who cannot edit |

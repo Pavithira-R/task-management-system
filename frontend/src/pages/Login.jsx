@@ -212,6 +212,14 @@ export default function Login() {
             </button>
 
           </form>
+
+          {/* Sign-up prompt */}
+          <p className="mt-6 text-center text-sm text-gray-500 dark:text-slate-400 font-medium relative z-10">
+            Don&apos;t have an account?{' '}
+            <Link to="/register" className="font-bold text-[#118B95] hover:text-[#0D5A60] transition-colors">
+              Request access
+            </Link>
+          </p>
         </div>
 
       </div>
