@@ -175,9 +175,9 @@ export class AuthService {
   }
 
   /**
-   * Initiates the forgot password flow: generates and returns a token
+   * Initiates the forgot password flow: stores a one-time code and emails it to the user
    */
-  public static async forgotPassword(email: string): Promise<string> {
+  public static async forgotPassword(email: string): Promise<void> {
     if (!email) {
       throw new AppError('Email is required', 400);
     }
@@ -202,13 +202,7 @@ export class AuthService {
       },
     });
 
-    // Output for development to console
-    console.log(`[DEV ONLY] Password reset OTP for ${email}: ${otp}`);
-
-    // Send email
     await EmailService.sendForgotPasswordEmail(user.name, user.email, otp);
-
-    return otp;
   }
 
   /**
