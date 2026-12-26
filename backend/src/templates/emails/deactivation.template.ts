@@ -1,3 +1,5 @@
+import { escapeHtml } from '../../utils/escapeHtml';
+
 export const getDeactivationEmailTemplate = (
   name: string
 ): string => {
@@ -44,7 +46,7 @@ export const getDeactivationEmailTemplate = (
               </div>
               <h2 style="text-align:center;margin:0 0 8px;color:#7F1D1D;font-size:26px;font-weight:800;letter-spacing:-0.3px;">Account Deactivated</h2>
               
-              <p style="font-size:16px;color:#3F3F46;margin:0 0 8px;margin-top:24px;"><strong>Hello ${name},</strong></p>
+              <p style="font-size:16px;color:#3F3F46;margin:0 0 8px;margin-top:24px;"><strong>Hello ${escapeHtml(name)},</strong></p>
               <p style="font-size:15px;line-height:1.7;color:#64748B;margin:0 0 24px;">
                 This email is to inform you that your TaskFlow account has been deactivated by an Administrator.
               </p>

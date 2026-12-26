@@ -1,3 +1,5 @@
+import { escapeHtml } from '../../utils/escapeHtml';
+
 export const getForgotPasswordEmailTemplate = (name: string, otp: string) => {
   return `
 <!DOCTYPE html>
@@ -50,7 +52,7 @@ export const getForgotPasswordEmailTemplate = (name: string, otp: string) => {
               <h2 style="text-align:center;margin:0 0 8px;color:#0D5A60;font-size:26px;font-weight:800;letter-spacing:-0.3px;">Password Reset Code</h2>
               <p style="text-align:center;margin:0 0 32px;color:#64748B;font-size:15px;">Your one-time verification code is below.</p>
 
-              <p style="font-size:16px;color:#3F3F46;margin:0 0 8px;"><strong>Hi ${name},</strong></p>
+              <p style="font-size:16px;color:#3F3F46;margin:0 0 8px;"><strong>Hi ${escapeHtml(name)},</strong></p>
               <p style="font-size:15px;line-height:1.7;color:#64748B;margin:0 0 32px;">
                 We received a request to reset the password for your TaskFlow account. Use the 6-digit code below to proceed. This code will expire in <strong style="color:#0D5A60;">10 minutes</strong>.
               </p>
@@ -58,7 +60,7 @@ export const getForgotPasswordEmailTemplate = (name: string, otp: string) => {
               <!-- OTP Box -->
               <div style="background:linear-gradient(135deg,#F0F9FA,#E6F5F6);border:2px dashed #93CFD4;border-radius:20px;padding:36px 24px;text-align:center;margin-bottom:32px;">
                 <p style="margin:0 0 12px;color:#118B95;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:2.5px;">Your Verification Code</p>
-                <div style="font-size:48px;font-weight:900;color:#0D5A60;letter-spacing:14px;font-variant-numeric:tabular-nums;">${otp}</div>
+                <div style="font-size:48px;font-weight:900;color:#0D5A60;letter-spacing:14px;font-variant-numeric:tabular-nums;">${escapeHtml(otp)}</div>
               </div>
 
               <!-- Security notice -->

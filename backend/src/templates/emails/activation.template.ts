@@ -1,3 +1,5 @@
+import { escapeHtml } from '../../utils/escapeHtml';
+
 export const getActivationEmailTemplate = (
   name: string,
   loginUrl: string = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?forceLogin=true`
@@ -46,7 +48,7 @@ export const getActivationEmailTemplate = (
               <h2 style="text-align:center;margin:0 0 8px;color:#064E3B;font-size:26px;font-weight:800;letter-spacing:-0.3px;">Account Activated</h2>
               <p style="text-align:center;margin:0 0 32px;color:#64748B;font-size:15px;">Your access has been restored.</p>
               
-              <p style="font-size:16px;color:#3F3F46;margin:0 0 8px;"><strong>Hello ${name},</strong></p>
+              <p style="font-size:16px;color:#3F3F46;margin:0 0 8px;"><strong>Hello ${escapeHtml(name)},</strong></p>
               <p style="font-size:15px;line-height:1.7;color:#64748B;margin:0 0 24px;">
                 Great news! Your TaskFlow account has been activated by an Administrator. You can now access all your workspaces and projects again.
               </p>

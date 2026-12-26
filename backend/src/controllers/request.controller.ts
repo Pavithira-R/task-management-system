@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError';
 import { EmailService } from '../services/email.service';
 import { PasswordService } from '../services/password.service';
 import { SystemLogger } from '../utils/logger';
+import { escapeHtml } from '../utils/escapeHtml';
 import bcrypt from 'bcryptjs';
 import { Role, UserStatus } from '@prisma/client';
 
@@ -182,7 +183,7 @@ TaskFlow Administration`;
 
     const html = `<div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
       <h2 style="color: #dc2626;">TaskFlow Access Request Update</h2>
-      <p>Hello <strong>${request.name}</strong>,</p>
+      <p>Hello <strong>${escapeHtml(request.name)}</strong>,</p>
       <p>Thank you for your interest in TaskFlow.</p>
       <p>We regret to inform you that your request for access to the TaskFlow workspace has been declined by the system administrator.</p>
       <p>If you believe this is an error, please contact the administrator directly.</p>

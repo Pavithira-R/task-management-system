@@ -164,6 +164,19 @@ describe('access request controller', () => {
       expect(res.status).toHaveBeenCalledWith(200);
     });
 
+    it('shows the requested name as text in the email, so it cannot add links', async () => {
+      prismaMock.registrationRequest.findUnique.mockResolvedValue({
+        ...PENDING_REQUEST,
+        name: 'Jane <a href="https://evil.example">Reset here</a>',
+      });
+
+      await reject();
+
+      const { html } = sendEmail.mock.calls[0][0];
+      expect(html).toContain('Jane &lt;a href=&quot;https://evil.example&quot;&gt;Reset here&lt;/a&gt;');
+      expect(html).not.toContain('href="https://evil.example"');
+    });
+
     it('does not reject a request that was already handled', async () => {
       prismaMock.registrationRequest.findUnique.mockResolvedValue({ ...PENDING_REQUEST, status: 'APPROVED' });
 

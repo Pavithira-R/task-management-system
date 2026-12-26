@@ -1,3 +1,5 @@
+import { escapeHtml } from '../../utils/escapeHtml';
+
 export const getOnboardingEmailTemplate = (
   name: string,
   email: string,
@@ -49,19 +51,19 @@ export const getOnboardingEmailTemplate = (
               <h2 style="text-align:center;margin:0 0 8px;color:#0D5A60;font-size:26px;font-weight:800;letter-spacing:-0.3px;">Welcome to TaskFlow!</h2>
               <p style="text-align:center;margin:0 0 32px;color:#64748B;font-size:15px;">Your workspace is ready.</p>
               
-              <p style="font-size:16px;color:#3F3F46;margin:0 0 8px;"><strong>Hello ${name},</strong></p>
+              <p style="font-size:16px;color:#3F3F46;margin:0 0 8px;"><strong>Hello ${escapeHtml(name)},</strong></p>
               <p style="font-size:15px;line-height:1.7;color:#64748B;margin:0 0 24px;">
-                An administrator has successfully created an account for you on the TaskFlow platform. You have been assigned the role of <strong style="color:#0D5A60;">${role}</strong>.
+                An administrator has successfully created an account for you on the TaskFlow platform. You have been assigned the role of <strong style="color:#0D5A60;">${escapeHtml(role)}</strong>.
               </p>
 
               <!-- Credentials Box -->
               <div style="background-color:#F8FAFC;border-left:4px solid #118B95;border-radius:0 12px 12px 0;padding:24px;margin-bottom:32px;">
                 <h3 style="margin:0 0 16px;color:#0D5A60;font-size:16px;font-weight:700;">Your Login Credentials</h3>
                 <p style="margin:0 0 12px;font-size:14px;color:#3F3F46;">
-                  <strong>Email:</strong> <a href="mailto:${email}" style="color:#118B95;text-decoration:none;">${email}</a>
+                  <strong>Email:</strong> <a href="mailto:${escapeHtml(email)}" style="color:#118B95;text-decoration:none;">${escapeHtml(email)}</a>
                 </p>
                 <p style="margin:0;font-size:14px;color:#3F3F46;">
-                  <strong>Temporary Password:</strong> <code style="background-color:#E2E8F0;padding:6px 10px;border-radius:6px;font-weight:700;color:#0F172A;font-family:monospace;letter-spacing:1px;">${tempPassword}</code>
+                  <strong>Temporary Password:</strong> <code style="background-color:#E2E8F0;padding:6px 10px;border-radius:6px;font-weight:700;color:#0F172A;font-family:monospace;letter-spacing:1px;">${escapeHtml(tempPassword)}</code>
                 </p>
               </div>
 
