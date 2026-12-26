@@ -1,5 +1,6 @@
 import { prisma } from '../config/database';
 import { AppError } from '../utils/AppError';
+import { IN_ACTIVE_PROJECT } from '../utils/activeProject';
 import { ActivityType, Role } from '@prisma/client';
 import { SocketService } from './socket.service';
 
@@ -14,7 +15,7 @@ export class CommentService {
       throw new AppError('Comment content cannot be empty', 400);
     }
 
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }
@@ -82,7 +83,7 @@ export class CommentService {
 
   // ─── GET COMMENTS FOR TASK ──────────────────────────
   public static async getCommentsForTask(taskId: number, userId: number, userRole: Role) {
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }

@@ -1,5 +1,6 @@
 import { prisma } from '../config/database';
 import { AppError } from '../utils/AppError';
+import { IN_ACTIVE_PROJECT } from '../utils/activeProject';
 import { ActivityType, Prisma, Role } from '@prisma/client';
 
 const MAX_NAME_LENGTH = 30;
@@ -138,7 +139,7 @@ export class LabelService {
     }
     const uniqueIds = [...new Set(labelIds as number[])];
 
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }

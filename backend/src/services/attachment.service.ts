@@ -1,5 +1,6 @@
 import { prisma } from '../config/database';
 import { AppError } from '../utils/AppError';
+import { IN_ACTIVE_PROJECT } from '../utils/activeProject';
 import { ActivityType, Role } from '@prisma/client';
 import { SocketService } from './socket.service';
 import { StorageService } from './storage.service';
@@ -19,7 +20,7 @@ export class AttachmentService {
     let finalProjectId = projectId;
 
     if (taskId) {
-      const task = await prisma.task.findUnique({ where: { id: taskId } });
+      const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
       if (!task) {
         throw new AppError('Task not found', 404);
       }
@@ -42,7 +43,7 @@ export class AttachmentService {
       }
     } else if (projectId) {
       const project = await prisma.project.findUnique({ where: { id: projectId } });
-      if (!project) {
+      if (!project || project.isDeleted) {
         throw new AppError('Project not found', 404);
       }
       const isMember = await prisma.projectMember.findFirst({
@@ -125,7 +126,7 @@ export class AttachmentService {
 
   // ─── GET ATTACHMENTS FOR TASK ────────────────────────
   public static async getTaskAttachments(taskId: number, userId: number, userRole: Role) {
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }
@@ -151,7 +152,7 @@ export class AttachmentService {
   // ─── GET ATTACHMENTS FOR PROJECT ─────────────────────
   public static async getProjectAttachments(projectId: number, userId: number, userRole: Role) {
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project) {
+    if (!project || project.isDeleted) {
       throw new AppError('Project not found', 404);
     }
 
