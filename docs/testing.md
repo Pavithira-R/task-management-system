@@ -74,6 +74,7 @@ frontend/
 └── tests/
     ├── setup.js                # Adds DOM matchers such as toBeInTheDocument()
     ├── components/             # React component tests
+    ├── pages/                  # Page tests (with the layout and API mocked)
     └── utils/                  # Helper function tests
 ```
 
@@ -101,6 +102,9 @@ Test files mirror the source folders and end in `.test.ts` (backend) or `.test.j
 
 | Area | What the tests check |
 |---|---|
+| Admin Users page | Access Requests tab: pending count, approve with a role, reject after confirmation; user search runs on submit only |
+| Settings page | Text fields keep focus while typing; the show-password toggle stays on while typing |
+| `ToastProvider` | Shows toasts; gives components the same toast object every time; clear error outside the provider |
 | `SubtaskChecklist` | Adding, ticking, deleting items; undoing a tick when saving fails; read-only mode for users who cannot edit |
 | `SubtaskProgress` | Counts, percentage bar and the "complete" color |
 | `LabelChips` | Showing up to N labels with a "+N" counter; removing a label |
@@ -146,7 +150,7 @@ expect(prismaMock.subtask.delete).toHaveBeenCalledWith({ where: { id: 20 } });
 
 For API tests, use the `loginAs` helper in [api.test.ts](../backend/tests/integration/api.test.ts) to send a request as a user with a given role.
 
-For frontend components that use the API, login or toast messages, mock those modules with `vi.mock(...)`, as in [SubtaskChecklist.test.jsx](../frontend/tests/components/SubtaskChecklist.test.jsx).
+For frontend components that use the API, login or toast messages, mock those modules with `vi.mock(...)`, as in [SubtaskChecklist.test.jsx](../frontend/tests/components/SubtaskChecklist.test.jsx). For pages, also mock `DashboardLayout` so only the page content renders, as in [AdminUsers.test.jsx](../frontend/tests/pages/AdminUsers.test.jsx).
 
 ---
 
@@ -155,7 +159,10 @@ For frontend components that use the API, login or toast messages, mock those mo
 The **Build and Test** workflow ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) runs on every pull request and every push to `main`. For both the backend and the frontend it:
 
 1. installs dependencies with `npm ci`
-2. builds the app
-3. runs `npm test`
+2. checks the code style with ESLint (`npm run lint`, frontend only)
+3. builds the app
+4. runs `npm test`
+
+Run `npm run lint` in `frontend/` before pushing; the check fails on any lint error.
 
 A pull request should only be merged when both jobs pass.
