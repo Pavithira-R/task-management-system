@@ -79,6 +79,14 @@ describe('access request controller', () => {
       expect(await bcrypt.compare(tempPassword, passwordHash)).toBe(true);
     });
 
+    it('makes the temporary password with a secure random generator, not Math.random', async () => {
+      const mathRandom = vi.spyOn(Math, 'random');
+
+      await approve(3);
+
+      expect(mathRandom).not.toHaveBeenCalled();
+    });
+
     it.each([
       [1, Role.ADMIN],
       ['2', Role.PROJECT_MANAGER],

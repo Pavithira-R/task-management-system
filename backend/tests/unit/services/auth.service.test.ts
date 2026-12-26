@@ -170,6 +170,16 @@ describe('AuthService', () => {
       await expect(AuthService.forgotPassword('')).rejects.toMatchObject({ statusCode: 400 });
     });
 
+    it('makes the code with a secure random generator, not Math.random', async () => {
+      const mathRandom = vi.spyOn(Math, 'random');
+      vi.spyOn(EmailService, 'sendForgotPasswordEmail').mockResolvedValue(undefined as never);
+      prismaMock.user.findUnique.mockResolvedValue(activeUser());
+
+      await AuthService.forgotPassword('jane@example.com');
+
+      expect(mathRandom).not.toHaveBeenCalled();
+    });
+
     it('does not return or log the code', async () => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => {});
       vi.spyOn(EmailService, 'sendForgotPasswordEmail').mockResolvedValue(undefined as never);
