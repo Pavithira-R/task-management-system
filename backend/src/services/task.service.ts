@@ -3,6 +3,7 @@ import { AppError } from '../utils/AppError';
 import { ActivityType, Role } from '@prisma/client';
 import { SocketService } from './socket.service';
 import { StorageService } from './storage.service';
+import { IN_ACTIVE_PROJECT } from '../utils/activeProject';
 import fs from 'fs';
 
 
@@ -62,8 +63,10 @@ export class TaskService {
   // ─── GET ALL TASKS ──────────────────────────────────
   public static async getAllTasks(userId: number, userRole: Role) {
     const tasks = await prisma.task.findMany({
-      where: userRole === Role.ADMIN ? {} : {
+      // Tasks of deleted projects are left out; non-admins only see their own projects' tasks
+      where: userRole === Role.ADMIN ? IN_ACTIVE_PROJECT : {
         project: {
+          isDeleted: false,
           members: {
             some: { userId },
           },
@@ -130,7 +133,7 @@ export class TaskService {
     const project = await prisma.project.findUnique({
       where: { id: projectId },
     });
-    if (!project) {
+    if (!project || project.isDeleted) {
       throw new AppError('Project not found', 404);
     }
 
@@ -298,9 +301,9 @@ export class TaskService {
       throw new AppError('Invalid task ID', 400);
     }
 
-    // Find task
+    // Find task (tasks of deleted projects count as not found)
     const task = await prisma.task.findUnique({
-      where: { id: taskId },
+      where: { id: taskId, ...IN_ACTIVE_PROJECT },
       include: {
         project: {
           select: { id: true, name: true },
@@ -367,7 +370,7 @@ export class TaskService {
     }
 
     // 2. Task exists?
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }
@@ -543,7 +546,7 @@ export class TaskService {
   // ─── DELETE TASK ────────────────────────────────────
   public static async deleteTask(taskId: number, userId: number, userRole: Role) {
     // 1. Task exists?
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }
@@ -621,7 +624,7 @@ export class TaskService {
     }
 
     // 2. Task exists?
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }
@@ -722,7 +725,7 @@ export class TaskService {
     }
 
     // 3. Task exists?
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }
@@ -772,14 +775,10 @@ export class TaskService {
         ...(priority && { priority: priority as any }),
         ...(projectId && { projectId }),
         ...(labelId && { labels: { some: { labelId } } }),
-        // If not Admin, filter by user projects membership
-        ...(userRole !== Role.ADMIN && {
-          project: {
-            members: {
-              some: { userId },
-            },
-          },
-        }),
+        // Leave out tasks of deleted projects; if not Admin, filter by user projects membership
+        project: userRole === Role.ADMIN
+          ? { isDeleted: false }
+          : { isDeleted: false, members: { some: { userId } } },
       },
       include: {
         project: {

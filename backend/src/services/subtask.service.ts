@@ -1,5 +1,6 @@
 import { prisma } from '../config/database';
 import { AppError } from '../utils/AppError';
+import { IN_ACTIVE_PROJECT } from '../utils/activeProject';
 import { ActivityType, Role, Task } from '@prisma/client';
 
 const MAX_TITLE_LENGTH = 200;
@@ -12,7 +13,7 @@ interface UpdateSubtaskInput {
 export class SubtaskService {
   // ─── ACCESS HELPERS ─────────────────────────────────
   private static async getTaskOrFail(taskId: number): Promise<Task> {
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId, ...IN_ACTIVE_PROJECT } });
     if (!task) {
       throw new AppError('Task not found', 404);
     }

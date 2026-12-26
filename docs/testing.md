@@ -100,8 +100,9 @@ Test files mirror the source folders and end in `.test.ts` (backend) or `.test.j
 | Seed | Demo accounts only outside production; a production admin from settings; existing accounts are never changed |
 | Access requests | Approving creates a user who must change a temporary password that meets the password rules; role mapping; requests can only be handled once; duplicate emails; rejection email |
 | Roles | Each role can only reach the routes and actions it is allowed to |
-| Projects | Creating, updating, soft-deleting; only the owner can manage the project and its members; the owner cannot be removed; task counts, overdue tasks and completion percentage |
-| Tasks | Title, priority and due date checks; assignees outside the project are added to it; who can view, edit, delete and change priority; filters; attachment files are removed when a task is deleted; who gets notified |
+| Projects | Creating, updating, soft-deleting; admins see every project, everyone else only the projects they own or belong to; only the owner can manage the project and its members; the owner cannot be removed; task counts, overdue tasks and completion percentage |
+| Tasks | Title, priority and due date checks; assignees outside the project are added to it; who can view, edit, delete and change priority; filters; attachment files are removed when a task is deleted; who gets notified; tasks of deleted projects are left out of lists and cannot be opened or changed |
+| Deleted projects | Comments, checklists, labels and attachments cannot be read or added for tasks of a deleted project, or for the deleted project itself |
 | Comments | Only authors and project owners can delete comments |
 | Task status | Admins are read-only; only assigned collaborators can change task status; the right people are notified of status changes |
 | Checklists (subtasks) | Who can view and edit; title validation; ordering; completion time; activity log entries |
