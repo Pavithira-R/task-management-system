@@ -48,8 +48,6 @@ npx vitest run -t "blocks a collaborator"
 | [React Testing Library](https://testing-library.com/docs/react-testing-library/intro) | Rendering React components and interacting with them like a user |
 | [jsdom](https://github.com/jsdom/jsdom) | A browser environment for frontend tests |
 
-Vitest 4 is used because it still supports Node 20, which the Dockerfiles and the GitHub workflow use.
-
 ---
 
 ## Folder structure
