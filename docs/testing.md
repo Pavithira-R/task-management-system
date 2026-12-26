@@ -63,11 +63,15 @@ backend/
     ├── unit/
     │   ├── controllers/        # Controllers called directly
     │   ├── middlewares/        # Login (JWT), role and error handling
+    │   ├── prisma/             # Database seed (starting user accounts)
     │   ├── services/           # Business rules and permissions
-    │   ├── utils/              # JWT helpers, AppError
+    │   ├── templates/          # Email templates
+    │   ├── utils/              # JWT helpers, AppError, HTML escaping
     │   └── validators/         # Zod input schemas
-    └── integration/
-        └── api.test.ts         # Full HTTP requests through the Express app
+    └── integration/            # Full HTTP requests through the Express app
+        ├── api.test.ts         # Health check, 404s, login and role checks on routes
+        ├── auth.test.ts        # Password reset replies
+        └── rate-limit.test.ts  # Limits on login, reset-code and sign-up attempts
 
 frontend/
 ├── vite.config.js              # The "test" section holds the test settings
@@ -88,8 +92,12 @@ Test files mirror the source folders and end in `.test.ts` (backend) or `.test.j
 
 | Area | What the tests check |
 |---|---|
-| Authentication | Missing, malformed, forged, expired and refresh tokens are rejected; deleted and deactivated users are blocked |
+| Authentication | Missing, malformed, forged, expired and refresh tokens are rejected; refresh and access tokens cannot be swapped, even with the same secret; deleted and deactivated users are blocked |
 | Login and passwords | Login with correct and wrong details; password rules; change password; reset code storage, expiry and one-time use; first-login password change; session refresh |
+| Password reset safety | The reset code is only sent by email, never in the reply or the log; the reply is the same for unknown emails; codes and temporary passwords come from a secure random generator |
+| Rate limits | Login, reset-code guesses (per address and per email), reset-code requests and sign-ups are limited; successful logins are not counted |
+| Emails | Names and emails typed by users are shown as text, not HTML, in every email |
+| Seed | Demo accounts only outside production; a production admin from settings; existing accounts are never changed |
 | Access requests | Approving creates a user who must change a temporary password that meets the password rules; role mapping; requests can only be handled once; duplicate emails; rejection email |
 | Roles | Each role can only reach the routes and actions it is allowed to |
 | Projects | Creating, updating, soft-deleting; only the owner can manage the project and its members; the owner cannot be removed; task counts, overdue tasks and completion percentage |
