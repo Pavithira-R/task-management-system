@@ -69,14 +69,17 @@ describe('ProjectService', () => {
       expect(query.where.OR).toBeUndefined();
     });
 
-    it('only returns owned or joined projects to a collaborator', async () => {
+    it.each([
+      ['collaborator', MEMBER_ID, Role.COLLABORATOR],
+      ['project manager', OWNER_ID, Role.PROJECT_MANAGER],
+    ])('only returns owned or joined projects to a %s', async (_role, userId, role) => {
       prismaMock.project.findMany.mockResolvedValue([]);
 
-      await ProjectService.getAllProjects(MEMBER_ID, Role.COLLABORATOR);
+      await ProjectService.getAllProjects(userId, role);
 
       const { where } = prismaMock.project.findMany.mock.calls[0][0];
       expect(where.isDeleted).toBe(false);
-      expect(where.OR).toEqual([{ ownerId: MEMBER_ID }, { members: { some: { userId: MEMBER_ID } } }]);
+      expect(where.OR).toEqual([{ ownerId: userId }, { members: { some: { userId } } }]);
     });
   });
 

@@ -59,7 +59,9 @@ export class ProjectService {
 
   // ─── GET ALL PROJECTS ────────────────────────────────
   public static async getAllProjects(userId: number, userRole: Role) {
-    if (userRole === Role.ADMIN || userRole === Role.PROJECT_MANAGER) {
+    // Only admins see every project. Everyone else sees the projects they own or were added to,
+    // which are exactly the projects getProjectById lets them open.
+    if (userRole === Role.ADMIN) {
       return prisma.project.findMany({
         where: { isDeleted: false },
         include: {
