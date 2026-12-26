@@ -89,8 +89,13 @@ Test files mirror the source folders and end in `.test.ts` (backend) or `.test.j
 | Area | What the tests check |
 |---|---|
 | Authentication | Missing, malformed, forged, expired and refresh tokens are rejected; deleted and deactivated users are blocked |
+| Login and passwords | Login with correct and wrong details; password rules; change password; reset code storage, expiry and one-time use; first-login password change; session refresh |
+| Access requests | Approving creates a user who must change a temporary password that meets the password rules; role mapping; requests can only be handled once; duplicate emails; rejection email |
 | Roles | Each role can only reach the routes and actions it is allowed to |
-| Projects, tasks, comments | Admins are read-only; only assigned collaborators can change task status; only authors and project owners can delete comments; the right people are notified of status changes |
+| Projects | Creating, updating, soft-deleting; only the owner can manage the project and its members; the owner cannot be removed; task counts, overdue tasks and completion percentage |
+| Tasks | Title, priority and due date checks; assignees outside the project are added to it; who can view, edit, delete and change priority; filters; attachment files are removed when a task is deleted; who gets notified |
+| Comments | Only authors and project owners can delete comments |
+| Task status | Admins are read-only; only assigned collaborators can change task status; the right people are notified of status changes |
 | Checklists (subtasks) | Who can view and edit; title validation; ordering; completion time; activity log entries |
 | Labels | Who can manage labels; name and color validation; duplicate names (409); labels from another project are rejected |
 | Attachments | Only admins and project members can download files |
