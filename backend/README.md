@@ -123,13 +123,15 @@ docker-compose up --build
 
 ### Default Seeded Users
 
-After running the seed, these default users are available:
+Outside production, the seed creates these demo users (for local use only):
 
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@gmail.com | @Admin1234 |
 | Project Manager | pm@gmail.com | @Manager1234 |
 | Collaborator | collab@gmail.com | @Collab1234 |
+
+With `NODE_ENV=production`, no demo users are created. Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (and optionally `SEED_ADMIN_NAME`) to create the first admin; the seed stops if they are missing or the password is too weak. Users that already exist are never changed by the seed.
 
 ---
 

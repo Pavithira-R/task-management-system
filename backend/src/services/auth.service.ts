@@ -175,9 +175,9 @@ export class AuthService {
   }
 
   /**
-   * Initiates the forgot password flow: generates and returns a token
+   * Initiates the forgot password flow: stores a one-time code and emails it to the user
    */
-  public static async forgotPassword(email: string): Promise<string> {
+  public static async forgotPassword(email: string): Promise<void> {
     if (!email) {
       throw new AppError('Email is required', 400);
     }
@@ -186,12 +186,14 @@ export class AuthService {
       where: { email: email.toLowerCase() },
     });
 
-    if (!user) {
-      throw new AppError('User not found', 404);
+    // Respond the same way whether or not the account exists, so the reply cannot be used
+    // to find out which emails are registered. Deactivated accounts do not get a code either.
+    if (!user || user.status !== UserStatus.ACTIVE) {
+      return;
     }
 
     // Generate 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = crypto.randomInt(100000, 1000000).toString();
     const expiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes validity
 
     await prisma.user.update({
@@ -202,13 +204,7 @@ export class AuthService {
       },
     });
 
-    // Output for development to console
-    console.log(`[DEV ONLY] Password reset OTP for ${email}: ${otp}`);
-
-    // Send email
     await EmailService.sendForgotPasswordEmail(user.name, user.email, otp);
-
-    return otp;
   }
 
   /**

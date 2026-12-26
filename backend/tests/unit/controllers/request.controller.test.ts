@@ -79,6 +79,14 @@ describe('access request controller', () => {
       expect(await bcrypt.compare(tempPassword, passwordHash)).toBe(true);
     });
 
+    it('makes the temporary password with a secure random generator, not Math.random', async () => {
+      const mathRandom = vi.spyOn(Math, 'random');
+
+      await approve(3);
+
+      expect(mathRandom).not.toHaveBeenCalled();
+    });
+
     it.each([
       [1, Role.ADMIN],
       ['2', Role.PROJECT_MANAGER],
@@ -154,6 +162,19 @@ describe('access request controller', () => {
       });
       expect(sendEmail.mock.calls[0][0]).toMatchObject({ to: 'jane@example.com' });
       expect(res.status).toHaveBeenCalledWith(200);
+    });
+
+    it('shows the requested name as text in the email, so it cannot add links', async () => {
+      prismaMock.registrationRequest.findUnique.mockResolvedValue({
+        ...PENDING_REQUEST,
+        name: 'Jane <a href="https://evil.example">Reset here</a>',
+      });
+
+      await reject();
+
+      const { html } = sendEmail.mock.calls[0][0];
+      expect(html).toContain('Jane &lt;a href=&quot;https://evil.example&quot;&gt;Reset here&lt;/a&gt;');
+      expect(html).not.toContain('href="https://evil.example"');
     });
 
     it('does not reject a request that was already handled', async () => {

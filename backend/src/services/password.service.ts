@@ -1,13 +1,13 @@
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 
 export class PasswordService {
   /**
-   * Generates a strong temporary password containing alphanumeric characters and special symbols.
-   * Format: @Temp[Random8Chars]123
+   * Generates a temporary password that meets the password rules.
+   * Format: @Temp + 16 random hex characters (from a secure random source) + 1
    */
   public static generateTemporaryPassword(): string {
-    const randAlphaNum = Math.random().toString(36).substring(2, 10);
-    return `@Temp${randAlphaNum}123`;
+    return `@Temp${crypto.randomBytes(8).toString('hex')}1`;
   }
 
   /**

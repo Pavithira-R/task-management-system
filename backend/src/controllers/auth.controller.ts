@@ -230,13 +230,12 @@ export class AuthController {
   public static async forgotPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { email } = req.body;
-      const token = await AuthService.forgotPassword(email);
+      await AuthService.forgotPassword(email);
 
+      // The code is only sent by email. Without SMTP settings, EmailService prints the email to the console.
       res.status(200).json({
         success: true,
         message: 'Password reset instructions sent successfully',
-        // In development mode, expose the token in the API response for ease of testing
-        ...(process.env.NODE_ENV !== 'production' ? { devResetToken: token } : {}),
       });
     } catch (error) {
       next(error);

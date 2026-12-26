@@ -1,49 +1,42 @@
-import jwt from 'jsonwebtoken';
+import jwt, { type JwtPayload } from 'jsonwebtoken';
 import { config } from '../config/env';
 
 /**
- * Generates a JSON Web Token signed with the JWT_SECRET
- * @param payload Object containing properties to encode (e.g. userId, email, role)
- * @returns string signed JWT token
+ * Every token carries a "type" claim, and each verify function only accepts its own type.
+ * This keeps a 7-day refresh token from being used as a 15-minute access token (and the other
+ * way round), even when JWT_REFRESH_SECRET is not set and both are signed with JWT_SECRET.
  */
-export const generateToken = (payload: object): string => {
-  return jwt.sign(payload, config.JWT_SECRET, {
-    expiresIn: '1d', // Token will be valid for 1 day
-  });
+type TokenType = 'access' | 'refresh';
+
+const sign = (payload: object, secret: string, type: TokenType, expiresIn: jwt.SignOptions['expiresIn']) =>
+  jwt.sign({ ...payload, type }, secret, { expiresIn });
+
+const verify = (token: string, secret: string, type: TokenType): JwtPayload => {
+  const decoded = jwt.verify(token, secret);
+  if (typeof decoded !== 'object' || decoded.type !== type) {
+    throw new jwt.JsonWebTokenError(`Expected a ${type} token`);
+  }
+  return decoded;
 };
 
 /**
- * Generates a short-lived access token
+ * Generates a short-lived access token (15 minutes), sent with every API request
  */
-export const generateAccessToken = (payload: object): string => {
-  return jwt.sign(payload, config.JWT_SECRET, {
-    expiresIn: '15m', // Access token valid for 15 minutes
-  });
-};
+export const generateAccessToken = (payload: object): string =>
+  sign(payload, config.JWT_SECRET, 'access', '15m');
 
 /**
- * Generates a long-lived refresh token
+ * Generates a long-lived refresh token (7 days), only used to get new access tokens
  */
-export const generateRefreshToken = (payload: object): string => {
-  return jwt.sign(payload, config.JWT_REFRESH_SECRET, {
-    expiresIn: '7d', // Refresh token valid for 7 days
-  });
-};
+export const generateRefreshToken = (payload: object): string =>
+  sign(payload, config.JWT_REFRESH_SECRET, 'refresh', '7d');
 
 /**
- * Verifies if a token is valid and returns the decoded payload
- * @param token JWT token string
- * @returns Decoded payload object
+ * Verifies an access token and returns the decoded payload. Throws for refresh tokens.
  */
-export const verifyToken = (token: string): any => {
-  return jwt.verify(token, config.JWT_SECRET);
-};
+export const verifyToken = (token: string): any => verify(token, config.JWT_SECRET, 'access');
 
 /**
- * Verifies if a refresh token is valid and returns the decoded payload
- * @param token JWT token string
- * @returns Decoded payload object
+ * Verifies a refresh token and returns the decoded payload. Throws for access tokens.
  */
-export const verifyRefreshToken = (token: string): any => {
-  return jwt.verify(token, config.JWT_REFRESH_SECRET);
-};
+export const verifyRefreshToken = (token: string): any => verify(token, config.JWT_REFRESH_SECRET, 'refresh');

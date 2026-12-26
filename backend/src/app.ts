@@ -22,12 +22,17 @@ import subtaskRoutes from './routes/subtask.routes';
 import labelRoutes from './routes/label.routes';
 import searchRoutes from './routes/search.routes';
 
+import { config } from './config/env';
 import { errorHandler } from './middlewares/error.middleware';
 import { notFoundHandler } from './middlewares/notFound.middleware';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './swagger';
 
 const app: Application = express();
+
+// Behind a reverse proxy (nginx in docker-compose), read the visitor's address from X-Forwarded-For
+// so rate limits apply per visitor instead of to the proxy. Off by default.
+app.set('trust proxy', config.TRUST_PROXY);
 
 // Swagger Documentation (Must be before Helmet to prevent CSP issues)
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {

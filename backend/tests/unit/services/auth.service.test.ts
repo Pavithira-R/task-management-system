@@ -138,7 +138,6 @@ describe('AuthService', () => {
 
   describe('forgotPassword', () => {
     it('stores a 6-digit code that expires in 10 minutes and emails it to the user', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => {});
       const sendEmail = vi.spyOn(EmailService, 'sendForgotPasswordEmail').mockResolvedValue(undefined as never);
       prismaMock.user.findUnique.mockResolvedValue(activeUser());
       const before = Date.now();
@@ -154,8 +153,43 @@ describe('AuthService', () => {
       expect(sendEmail).toHaveBeenCalledWith('Jane Smith', 'jane@example.com', data.resetToken);
     });
 
+    it.each([
+      ['an unknown email', null],
+      ['a deactivated account', { status: UserStatus.INACTIVE }],
+    ])('quietly does nothing for %s', async (_case, user) => {
+      const sendEmail = vi.spyOn(EmailService, 'sendForgotPasswordEmail').mockResolvedValue(undefined as never);
+      prismaMock.user.findUnique.mockResolvedValue(user && { ...activeUser(), ...user });
+
+      await expect(AuthService.forgotPassword('someone@example.com')).resolves.toBeUndefined();
+
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+      expect(sendEmail).not.toHaveBeenCalled();
+    });
+
     it('requires an email', async () => {
       await expect(AuthService.forgotPassword('')).rejects.toMatchObject({ statusCode: 400 });
+    });
+
+    it('makes the code with a secure random generator, not Math.random', async () => {
+      const mathRandom = vi.spyOn(Math, 'random');
+      vi.spyOn(EmailService, 'sendForgotPasswordEmail').mockResolvedValue(undefined as never);
+      prismaMock.user.findUnique.mockResolvedValue(activeUser());
+
+      await AuthService.forgotPassword('jane@example.com');
+
+      expect(mathRandom).not.toHaveBeenCalled();
+    });
+
+    it('does not return or log the code', async () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      vi.spyOn(EmailService, 'sendForgotPasswordEmail').mockResolvedValue(undefined as never);
+      prismaMock.user.findUnique.mockResolvedValue(activeUser());
+
+      const result = await AuthService.forgotPassword('jane@example.com');
+
+      const code = prismaMock.user.update.mock.calls[0][0].data.resetToken;
+      expect(result).toBeUndefined();
+      expect(log.mock.calls.flat().join(' ')).not.toContain(code);
     });
   });
 
