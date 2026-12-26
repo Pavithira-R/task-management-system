@@ -1,43 +1,42 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../hooks/useTheme';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const INPUT_CLASS =
+  'w-full pl-12 pr-4 py-4 border border-gray-200 dark:border-slate-700 rounded-2xl text-sm text-gray-800 dark:text-white font-medium bg-gray-50 dark:bg-slate-900/50 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-[#118B95] focus:ring-2 focus:ring-[#118B95]/10 transition-all placeholder:text-gray-300 dark:placeholder:text-slate-500';
 
 export default function Register() {
-  const [name,      setName]      = useState('');
-  const [email,     setEmail]     = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [error,     setError]     = useState('');
-  const [success,   setSuccess]   = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
   const { register } = useAuth();
+  const { isDarkMode, toggleTheme } = useTheme();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isLoading) return; // Prevent double-clicks
+    if (isLoading || success) return;
     setError('');
 
     if (!name.trim()) {
       setError('Please enter your full name.');
       return;
     }
-
-    // 1. Strict Email Validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!EMAIL_PATTERN.test(email.trim())) {
       setError('Please enter a valid email address (e.g., name@company.com).');
       return;
     }
 
-    // 2. Submit form
     setIsLoading(true);
     try {
       await register(name.trim(), email.trim());
       setIsLoading(false);
-      
-      // 3. Trigger Success Toast & Redirect
       setSuccess(true);
-      
-      // Redirect to login after 3.5 seconds
       setTimeout(() => navigate('/login'), 3500);
     } catch (err) {
       setError(err.message || 'Access request failed. Please try again.');
@@ -45,276 +44,178 @@ export default function Register() {
     }
   };
 
-  /* shared input class */
-  const inputCls = 'w-full pl-[38px] pr-3.5 py-[10px] text-[13.5px] text-gray-900 bg-gray-50 border-[1.5px] border-gray-200 rounded-[10px] outline-none transition-all duration-150 font-medium placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(99,102,241,0.12)]';
-
   return (
-    // Added 'relative' here so the absolute Toast notification aligns correctly
-    <div className="flex min-h-screen font-sans bg-[#E6F5F6] relative">
+    <div className="min-h-screen bg-[#F0F4F5] dark:bg-slate-900 flex items-center justify-center p-4 font-sans relative overflow-hidden transition-colors duration-300">
 
-      {/* ── Floating Success Toast Notification ── */}
-      {success && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-3.5 bg-white border border-emerald-200 shadow-xl rounded-xl p-4 animate-fadeUp">
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-emerald-50">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" fill="#dcfce7" stroke="#16a34a" strokeWidth="1.5" />
-              <path d="M7 12l3 3 7-7" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <div>
-            <h4 className="text-[14px] font-bold text-gray-900 tracking-tight mb-0.5">Request Submitted!</h4>
-            <p className="text-[12.5px] text-gray-500 font-medium">Redirecting to sign in...</p>
+      {/* ── Background Decorations ── */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#BEE3E6] rounded-full mix-blend-multiply filter blur-[120px] opacity-70 animate-blob" />
+      <div className="absolute top-[20%] right-[-10%] w-[35%] h-[35%] bg-[#93CFD4] rounded-full mix-blend-multiply filter blur-[100px] opacity-60 animate-blob animation-delay-2000" />
+      <div className="absolute bottom-[-10%] left-[20%] w-[30%] h-[30%] bg-[#118B95] rounded-full mix-blend-multiply filter blur-[130px] opacity-30 animate-blob animation-delay-4000" />
+
+      {/* ── Outer Card Container ── */}
+      <div className="w-full max-w-[1100px] h-auto min-h-[600px] bg-white dark:bg-slate-800 rounded-3xl overflow-hidden flex shadow-2xl shadow-[#0D5A60]/10 dark:shadow-black/40 relative z-10 transition-colors duration-300">
+
+        {/* ══ LEFT SIDE — Image Panel ══════════════════════════════ */}
+        <div className="hidden lg:flex relative w-[52%] flex-shrink-0 bg-[#0D5A60] overflow-hidden">
+          <img
+            src="/Logincard.png"
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0D5A60]/70 via-transparent to-[#0D5A60]/80" />
+          <div className="absolute top-6 left-6 z-10">
+            <span className="text-white font-bold text-base tracking-wide drop-shadow-md">TaskFlow Workspace</span>
           </div>
         </div>
-      )}
 
-      {/* ── Left indigo panel (desktop only) ───────────────────── */}
-      <div
-        className="hidden lg:flex flex-col justify-between w-1/2 flex-shrink-0 relative overflow-hidden px-12 py-12"
-        style={{ background: 'linear-gradient(145deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%)' }}
-      >
-        {/* Grid overlay texture */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: `linear-gradient(to right,rgba(99,102,241,0.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(99,102,241,0.07) 1px,transparent 1px)`,
-            backgroundSize: '40px 40px',
-          }}
-        />
+        {/* ══ RIGHT SIDE — Request Form ═════════════════════════════ */}
+        <div className="flex-1 relative bg-white dark:bg-slate-800 flex flex-col justify-center px-10 sm:px-14 py-12 overflow-hidden transition-colors duration-300">
 
-        {/* Logo */}
-        <div className="relative z-10 flex items-center gap-2.5">
-          <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
-            <rect x="0"  y="0"  width="12" height="12" rx="3" fill="#6366f1"/>
-            <rect x="16" y="0"  width="12" height="12" rx="3" fill="#818cf8" opacity="0.7"/>
-            <rect x="0"  y="16" width="12" height="12" rx="3" fill="#818cf8" opacity="0.5"/>
-            <rect x="16" y="16" width="12" height="12" rx="3" fill="#6366f1" opacity="0.9"/>
-          </svg>
-          <span className="text-[15px] font-semibold text-white tracking-tight">TaskFlow</span>
-        </div>
-
-        {/* Heading + steps */}
-        <div className="relative z-10 flex-1 flex flex-col justify-center pt-12">
-          
-          {/* 1. Heading fades up immediately */}
-          <h1 className="text-[clamp(34px,3.2vw,50px)] font-semibold text-indigo-100 leading-tight tracking-tight mb-4 animate-fadeUp">
-            Start shipping<br/>
-            <span className="italic text-indigo-300" style={{fontFamily:"'Instrument Serif',serif"}}>
-              from day one.
-            </span>
-          </h1>
-          
-          {/* 2. Subtext fades up 0.1s later */}
-          <p 
-            className="text-[14px] text-indigo-300 leading-relaxed max-w-[340px] mb-9 animate-fadeUp" 
-            style={{ animationDelay: '0.1s' }}
-          >
-            Join thousands of teams already using TaskFlow to plan sprints, hit deadlines, and stay in sync.
-          </p>
-
-          {/* 3. The whole steps list fades up 0.2s later */}
-          <div 
-            className="flex flex-col gap-4 animate-fadeUp" 
-            style={{ animationDelay: '0.2s' }}
-          >
-            {[
-              { num: '01', text: 'Create your free account' },
-              { num: '02', text: 'Invite your teammates' },
-              { num: '03', text: 'Start managing tasks' },
-            ].map((step) => (
-              <div key={step.num} className="flex items-center gap-3.5">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-[11px] font-semibold text-indigo-300 tracking-widest border border-indigo-400/40" style={{background:'rgba(99,102,241,0.3)'}}>
-                  {step.num}
-                </div>
-                <span className="text-[13.5px] text-indigo-200">{step.text}</span>
-              </div>
+          {/* Dotted pattern — top right */}
+          <div className="absolute top-8 right-8 grid grid-cols-7 gap-[6px] opacity-30 pointer-events-none">
+            {Array.from({ length: 35 }).map((_, i) => (
+              <div key={i} className="w-[4px] h-[4px] rounded-full bg-[#118B95]" />
             ))}
           </div>
-        </div>
 
-        {/* 4. Trust badges fade up 0.3s later (Bonus UI polish!) */}
-        <div 
-          className="relative z-10 flex flex-wrap gap-2.5 pt-8 border-t border-indigo-300/20 animate-fadeUp" 
-          style={{ animationDelay: '0.3s' }}
-        >
-          {[
-            { icon: (
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-                  <path d="M8 1.5L10 6h4.5L11 9l1.5 4.5L8 11l-4.5 2.5L5 9 1.5 6H6L8 1.5z" stroke="#a5b4fc" strokeWidth="1.2" strokeLinejoin="round"/>
-                </svg>
-              ), label: 'Free forever plan' },
-            { icon: (
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-                  <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="#a5b4fc" strokeWidth="1.2"/>
-                  <path d="M5 7V5a3 3 0 016 0v2" stroke="#a5b4fc" strokeWidth="1.2" strokeLinecap="round"/>
-                </svg>
-              ), label: 'SOC 2 compliant' },
-            { icon: (
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-                  <circle cx="8" cy="8" r="6.5" stroke="#a5b4fc" strokeWidth="1.2"/>
-                  <path d="M5.5 8l2 2 3-3" stroke="#a5b4fc" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              ), label: 'No credit card' },
-          ].map((b) => (
-            <div key={b.label} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] text-indigo-200 border border-indigo-400/25" style={{background:'rgba(99,102,241,0.2)'}}>
-              {b.icon}
-              <span>{b.label}</span>
+          {/* Decorative circles */}
+          <div className="absolute bottom-[-60px] right-[-60px] w-44 h-44 rounded-full bg-[#E6F5F6] opacity-60 pointer-events-none" />
+          <div className="absolute top-[38%] right-[-20px] w-14 h-14 rounded-full bg-[#BEE3E6] opacity-40 pointer-events-none" />
+
+          {/* ── Header Area (Logo & Theme Toggle) ── */}
+          <div className="flex justify-between items-center mb-10 relative z-10">
+            <div className="flex items-center gap-3">
+              <div className="grid grid-cols-2 gap-[3px]">
+                <div className="w-4 h-4 rounded-sm bg-[#118B95]" />
+                <div className="w-4 h-4 rounded-sm bg-[#2AA7B3]" />
+                <div className="w-4 h-4 rounded-sm bg-[#2AA7B3]" />
+                <div className="w-4 h-4 rounded-sm bg-[#0D5A60]" />
+              </div>
+              <span className="text-xl font-black text-[#0D5A60] dark:text-[#E6F5F6] tracking-widest uppercase">TaskFlow</span>
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* ── Right white form panel ──────────────────────────────── */}
-      <div className="flex-1 flex items-center justify-center px-6 py-10 bg-white overflow-y-auto">
-        <div className="w-full max-w-[400px] animate-fadeUp" style={{animationDelay:'0.1s'}}>
-
-          {/* Mobile logo */}
-          <div className="flex items-center gap-2.5 mb-8 lg:hidden">
-            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
-              <rect x="0"  y="0"  width="12" height="12" rx="3" fill="#6366f1"/>
-              <rect x="16" y="0"  width="12" height="12" rx="3" fill="#818cf8" opacity="0.7"/>
-              <rect x="0"  y="16" width="12" height="12" rx="3" fill="#818cf8" opacity="0.5"/>
-              <rect x="16" y="16" width="12" height="12" rx="3" fill="#6366f1" opacity="0.9"/>
-            </svg>
-            <span className="text-[15px] font-semibold text-gray-900 tracking-tight">TaskFlow</span>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-full text-gray-400 hover:text-[#118B95] hover:bg-gray-100 dark:hover:bg-slate-700 dark:hover:text-white transition-colors"
+              title="Toggle Dark Mode"
+              aria-label="Toggle dark mode"
+            >
+              {isDarkMode ? (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+              )}
+            </button>
           </div>
 
-          {/* Header */}
-          <div className="mb-7">
-            <span className="inline-block text-[12px] font-semibold text-[#118B95] bg-[#E6F5F6] px-3 py-1 rounded-full mb-3 tracking-wide">
-              🔒 Closed Workspace
+          {/* ── Heading ── */}
+          <div className="mb-8 relative z-10">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#118B95] bg-[#E6F5F6] dark:bg-[#118B95]/15 dark:text-[#93CFD4] px-3 py-1 rounded-full mb-4 tracking-wide">
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Invite-only workspace
             </span>
-            <h2 className="text-[26px] font-bold text-indigo-950 tracking-tight leading-tight mb-1.5">
-              Request Platform Access
-            </h2>
-            <p className="text-[13.5px] text-gray-500 font-medium">
-              Submit your credentials below. If approved, you will receive an onboarding email containing a temporary password.
+            <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">Request access</h1>
+            <p className="text-gray-400 font-medium text-sm leading-relaxed">
+              Send your name and email. An admin will review your request, and if it is approved
+              you will get an email with a temporary password.
             </p>
           </div>
 
-          {/* Error banner */}
+          {/* ── Error / Success ── */}
           {error && (
-            <div className="flex items-center gap-2.5 px-3.5 py-3 bg-red-50 border border-red-200 rounded-xl text-[13px] text-red-800 font-medium mb-5 animate-fadeUp" role="alert">
-              <svg className="flex-shrink-0" width="15" height="15" viewBox="0 0 16 16" fill="none">
-                <circle cx="8" cy="8" r="7.5" stroke="#dc2626"/>
-                <path d="M8 4.5v4M8 10.5v1" stroke="#dc2626" strokeWidth="1.5" strokeLinecap="round"/>
-              </svg>
+            <div role="alert" className="mb-5 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl text-center">
               {error}
             </div>
           )}
+          {success && (
+            <div role="status" className="mb-5 p-3 bg-green-50 border border-green-100 text-green-600 text-sm rounded-xl text-center">
+              Request submitted! Redirecting to sign in...
+            </div>
+          )}
 
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+          {/* ── Form ── */}
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 relative z-10">
 
             {/* Full name */}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="reg-name" className="text-[12.5px] font-semibold text-gray-700 tracking-wide">
-                Full name
-              </label>
-              <div className="relative">
-                <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" width="15" height="15" viewBox="0 0 16 16" fill="none">
-                  <circle cx="8" cy="5.5" r="3" stroke="currentColor" strokeWidth="1.2"/>
-                  <path d="M2 13.5c0-2.5 2.7-4 6-4s6 1.5 6 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+            <div className="relative">
+              <label htmlFor="reg-name" className="sr-only">Full name</label>
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
-                <input
-                  id="reg-name"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  placeholder="Jane Smith"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className={inputCls}
-                />
               </div>
+              <input
+                id="reg-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className={INPUT_CLASS}
+              />
             </div>
 
             {/* Email */}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="reg-email" className="text-[12.5px] font-semibold text-gray-700 tracking-wide">
-                Email address
-              </label>
-              <div className="relative">
-                <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" width="15" height="15" viewBox="0 0 16 16" fill="none">
-                  <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.2"/>
-                  <path d="M1.5 5.5l6.5 4 6.5-4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+            <div className="relative">
+              <label htmlFor="reg-email" className="sr-only">Email address</label>
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                <input
-                  id="reg-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={inputCls}
-                />
               </div>
+              <input
+                id="reg-email"
+                type="email"
+                autoComplete="email"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className={INPUT_CLASS}
+              />
             </div>
 
             {/* Submit */}
             <button
               type="submit"
               disabled={isLoading || success}
-              className={`relative mt-1.5 w-full py-[11.5px] text-[14.5px] font-bold text-white rounded-[10px] border-none cursor-pointer tracking-tight transition-all duration-150 disabled:opacity-75 disabled:cursor-not-allowed ${
-                success 
-                  ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-[0_2px_12px_rgba(5,150,105,0.35)]' 
-                  : 'bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-[0_2px_12px_rgba(99,102,241,0.30)] hover:shadow-[0_4px_20px_rgba(99,102,241,0.40)]'
-              }`}
+              className="w-full py-4 rounded-2xl text-base font-bold text-white transition-all duration-300 mt-1
+                bg-gradient-to-r from-[#118B95] to-[#0D5A60]
+                hover:from-[#0D5A60] hover:to-[#094246]
+                hover:shadow-xl hover:shadow-[#118B95]/25 hover:-translate-y-0.5
+                disabled:opacity-70 disabled:cursor-not-allowed disabled:translate-y-0 disabled:shadow-none
+                flex items-center justify-center gap-2"
             >
               {isLoading ? (
-                <span className="inline-flex items-center gap-2.5">
-                  <span className="inline-block w-3.5 h-3.5 border-2 border-white/35 border-t-white rounded-full animate-spin"/>
-                  Submitting Request…
-                </span>
-              ) : success ? (
-                'Request Submitted!'
-              ) : (
-                'Request Access'
-              )}
+                <>
+                  <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  Sending request...
+                </>
+              ) : success ? 'Request submitted' : 'Request access'}
             </button>
           </form>
 
-          {/* Terms */}
-          <p className="mt-4 text-[12px] text-gray-400 text-center leading-relaxed">
-            By creating an account, you agree to our{' '}
-            <a href="#" className="text-[#2AA7B3] hover:underline">Terms of Service</a>
-            {' '}and{' '}
-            <a href="#" className="text-[#2AA7B3] hover:underline">Privacy Policy</a>.
-          </p>
-
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-5">
-            <span className="flex-1 h-px bg-gray-100"/>
-            <span className="text-[11.5px] text-gray-300 font-medium">or</span>
-            <span className="flex-1 h-px bg-gray-100"/>
-          </div>
-
           {/* Sign in prompt */}
-          <p className="text-center text-[13.5px] text-gray-500 font-medium">
+          <p className="mt-6 text-center text-sm text-gray-500 dark:text-slate-400 font-medium relative z-10">
             Already have an account?{' '}
-            <Link to="/login" className="text-[#118B95] font-bold hover:underline ml-0.5">
+            <Link to="/login" className="font-bold text-[#118B95] hover:text-[#0D5A60] transition-colors">
               Sign in
             </Link>
           </p>
-
         </div>
+
       </div>
-
-      {/* Global keyframes */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap');
-
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(10px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeUp { animation: fadeUp 0.45s ease both; }
-
-        input:-webkit-autofill {
-          -webkit-box-shadow: 0 0 0 40px #f9fafb inset !important;
-          -webkit-text-fill-color: #111827 !important;
-        }
-      `}</style>
     </div>
   );
 }
