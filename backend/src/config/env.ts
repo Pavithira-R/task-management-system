@@ -10,6 +10,8 @@ interface EnvConfig {
   // Server
   PORT: number;
   NODE_ENV: 'development' | 'production' | 'test';
+  // How many reverse proxies sit in front of the server (0 = none)
+  TRUST_PROXY: number;
 
   // Database
   DATABASE_URL: string;
@@ -54,6 +56,7 @@ export const config: EnvConfig = {
   NODE_ENV:
     (process.env.NODE_ENV as 'development' | 'production' | 'test') ||
     'development',
+  TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,
 
   // Database
   DATABASE_URL: process.env.DATABASE_URL!,
