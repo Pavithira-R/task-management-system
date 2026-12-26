@@ -96,6 +96,13 @@ describe('TaskService', () => {
         });
       });
 
+      it('returns 404 for a deleted project', async () => {
+        prismaMock.project.findUnique.mockResolvedValue({ ...PROJECT, isDeleted: true });
+
+        await expect(TaskService.createTask(input())).rejects.toMatchObject({ statusCode: 404 });
+        expect(prismaMock.task.create).not.toHaveBeenCalled();
+      });
+
       it('rejects inactive or unknown assignees', async () => {
         prismaMock.user.findMany.mockResolvedValueOnce([{ id: MEMBER_ID }]); // only 1 of 2 is active
 
@@ -123,6 +130,24 @@ describe('TaskService', () => {
           `${NEW_USER_ID}:TASK_ASSIGNED`,
           `${ADMIN_ID}:TASK_CREATED`,
         ]);
+      });
+    });
+
+    describe('tasks of deleted projects', () => {
+      // The database only returns the task if its project is not deleted
+      const taskLookup = () => prismaMock.task.findUnique.mock.calls[0][0].where;
+
+      it.each([
+        ['viewing', () => TaskService.getTaskById(100, MEMBER_ID, Role.COLLABORATOR)],
+        ['editing', () => TaskService.updateTask({ taskId: 100, title: 'New', userId: PM_ID, userRole: Role.PROJECT_MANAGER })],
+        ['deleting', () => TaskService.deleteTask(100, PM_ID, Role.PROJECT_MANAGER)],
+        ['changing the status', () => TaskService.updateTaskStatus({ taskId: 100, status: 'TODO', userId: PM_ID, userRole: Role.PROJECT_MANAGER })],
+        ['changing the priority', () => TaskService.updateTaskPriority({ taskId: 100, priority: 'LOW', userId: PM_ID, userRole: Role.PROJECT_MANAGER })],
+      ])('are treated as not found when %s', async (_action, run) => {
+        prismaMock.task.findUnique.mockResolvedValue(null);
+
+        await expect(run()).rejects.toMatchObject({ statusCode: 404 });
+        expect(taskLookup()).toEqual({ id: 100, project: { isDeleted: false } });
       });
     });
 
@@ -159,13 +184,24 @@ describe('TaskService', () => {
         prismaMock.task.findMany.mockResolvedValue([]);
       });
 
-      it('limits non-admins to tasks in their own projects', async () => {
+      it('limits non-admins to tasks in their own projects and leaves out deleted projects for everyone', async () => {
         await TaskService.getAllTasks(MEMBER_ID, Role.COLLABORATOR);
         await TaskService.getAllTasks(ADMIN_ID, Role.ADMIN);
 
         const [[memberQuery], [adminQuery]] = prismaMock.task.findMany.mock.calls;
-        expect(memberQuery.where).toEqual({ project: { members: { some: { userId: MEMBER_ID } } } });
-        expect(adminQuery.where).toEqual({});
+        expect(memberQuery.where).toEqual({
+          project: { isDeleted: false, members: { some: { userId: MEMBER_ID } } },
+        });
+        expect(adminQuery.where).toEqual({ project: { isDeleted: false } });
+      });
+
+      it('leaves out deleted projects when an admin filters tasks', async () => {
+        await TaskService.filterTasks({ userId: ADMIN_ID, userRole: Role.ADMIN, status: 'TODO' });
+
+        expect(prismaMock.task.findMany.mock.calls[0][0].where).toEqual({
+          status: 'TODO',
+          project: { isDeleted: false },
+        });
       });
 
       it('builds the filter from the given status, priority, project and label', async () => {
@@ -183,7 +219,7 @@ describe('TaskService', () => {
           priority: 'HIGH',
           projectId: 1,
           labels: { some: { labelId: 3 } },
-          project: { members: { some: { userId: MEMBER_ID } } },
+          project: { isDeleted: false, members: { some: { userId: MEMBER_ID } } },
         });
       });
 
