@@ -1,9 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import DashboardLayout from '../components/DashboardLayout';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import projectService from '../services/projectService';
 import api from '../services/api';
 import { getSocket } from '../services/socket';
+
+// Scrolls the chat to the newest message once it has been rendered
+const scrollToBottom = (endRef) => {
+  setTimeout(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+};
 
 export default function Messages() {
   const { user } = useAuth();
@@ -37,7 +44,7 @@ export default function Messages() {
       }
     };
     fetchProjects();
-  }, []);
+  }, [user?.id, user?.role]);
 
   useEffect(() => {
     if (!activeProject) return;
@@ -47,7 +54,7 @@ export default function Messages() {
         const res = await api.get(`/messages/${activeProject.id}`);
         if (res.data.success) {
           setMessages(res.data.data);
-          scrollToBottom();
+          scrollToBottom(messagesEndRef);
         }
       } catch (error) {
         console.error('Error fetching messages:', error);
@@ -62,7 +69,7 @@ export default function Messages() {
 
       const handleReceiveMessage = (msg) => {
         setMessages((prev) => [...prev, msg]);
-        scrollToBottom();
+        scrollToBottom(messagesEndRef);
       };
 
       socket.on('receiveMessage', handleReceiveMessage);
@@ -73,12 +80,6 @@ export default function Messages() {
       };
     }
   }, [activeProject]);
-
-  const scrollToBottom = () => {
-    setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
-  };
 
   const handleSendMessage = (e) => {
     e.preventDefault();

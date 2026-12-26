@@ -1,7 +1,6 @@
-import { createContext, useState, useEffect, useContext, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { connectSocket, disconnectSocket } from '../services/socket';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './AuthContext';
 
 /** Persist token to sessionStorage so Axios interceptor can read it */
 const persistToken = (token) => {
@@ -68,7 +67,7 @@ export function AuthProvider({ children }) {
         await fetchMe(newToken);
         return newToken;
       }
-    } catch (error) {
+    } catch {
       console.warn('Session refresh failed (no active session)');
     } finally {
       setLoading(false);
@@ -141,46 +140,38 @@ export function AuthProvider({ children }) {
 
   // Login action
   const login = async (email, password) => {
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      
-      const resData = await response.json();
-      if (!response.ok || !resData.success) {
-        throw new Error(resData.message || 'Login failed');
-      }
-
-      const { token, user: loggedUser } = resData.data;
-      setAccessToken(token);
-      persistToken(token);
-      setUser(loggedUser);
-      return resData.data;
-    } catch (error) {
-      throw error;
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    
+    const resData = await response.json();
+    if (!response.ok || !resData.success) {
+      throw new Error(resData.message || 'Login failed');
     }
+
+    const { token, user: loggedUser } = resData.data;
+    setAccessToken(token);
+    persistToken(token);
+    setUser(loggedUser);
+    return resData.data;
   };
 
   // Register action
   const register = async (name, email, password) => {
-    try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
-      });
+    const response = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+    });
 
-      const resData = await response.json();
-      if (!response.ok || !resData.success) {
-        throw new Error(resData.message || 'Registration failed');
-      }
-
-      return resData;
-    } catch (error) {
-      throw error;
+    const resData = await response.json();
+    if (!response.ok || !resData.success) {
+      throw new Error(resData.message || 'Registration failed');
     }
+
+    return resData;
   };
 
   // Logout action
@@ -199,67 +190,55 @@ export function AuthProvider({ children }) {
   // First login password setup
   const firstLoginReset = async (temporaryPassword, newPassword) => {
     if (!accessToken) throw new Error('Unauthenticated');
-    try {
-      const response = await fetch('/api/auth/first-login-reset', {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ temporaryPassword, newPassword }),
-      });
+    const response = await fetch('/api/auth/first-login-reset', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ temporaryPassword, newPassword }),
+    });
 
-      const resData = await response.json();
-      if (!response.ok || !resData.success) {
-        throw new Error(resData.message || 'Password update failed');
-      }
-
-      // Update local user state: user is no longer required to change password
-      setUser(prev => prev ? { ...prev, mustChangePassword: false } : null);
-      return resData;
-    } catch (error) {
-      throw error;
+    const resData = await response.json();
+    if (!response.ok || !resData.success) {
+      throw new Error(resData.message || 'Password update failed');
     }
+
+    // Update local user state: user is no longer required to change password
+    setUser(prev => prev ? { ...prev, mustChangePassword: false } : null);
+    return resData;
   };
 
   // Update user profile name
   const updateProfile = async (name) => {
     if (!accessToken) throw new Error('Unauthenticated');
-    try {
-      const response = await fetch('/api/auth/profile', {
-        method: 'PUT',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ name }),
-      });
+    const response = await fetch('/api/auth/profile', {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ name }),
+    });
 
-      const resData = await response.json();
-      if (!response.ok || !resData.success) {
-        throw new Error(resData.message || 'Profile update failed');
-      }
-
-      // Update local user state
-      setUser(prev => prev ? { ...prev, name: resData.data.user.name } : null);
-      return resData;
-    } catch (error) {
-      throw error;
+    const resData = await response.json();
+    if (!response.ok || !resData.success) {
+      throw new Error(resData.message || 'Profile update failed');
     }
+
+    // Update local user state
+    setUser(prev => prev ? { ...prev, name: resData.data.user.name } : null);
+    return resData;
   };
 
   // Change user password
   const changePassword = async (currentPassword, newPassword) => {
     if (!accessToken) throw new Error('Unauthenticated');
-    try {
-      const response = await fetch('/api/auth/change-password', {
-        method: 'PUT',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
+    const response = await fetch('/api/auth/change-password', {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
 
-      const resData = await response.json();
-      if (!response.ok || !resData.success) {
-        throw new Error(resData.message || 'Password update failed');
-      }
-      return resData;
-    } catch (error) {
-      throw error;
+    const resData = await response.json();
+    if (!response.ok || !resData.success) {
+      throw new Error(resData.message || 'Password update failed');
     }
+    return resData;
   };
 
   const value = {
@@ -276,12 +255,4 @@ export function AuthProvider({ children }) {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 }

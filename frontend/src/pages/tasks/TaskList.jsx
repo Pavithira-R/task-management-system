@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { useTasks } from '../../hooks/useTasks';
 import DeleteModal from '../../components/tasks/DeleteModal';
 import SubtaskProgress from '../../components/tasks/SubtaskProgress';
@@ -43,7 +43,7 @@ export default function TaskList() {
     priorityFilter, setPriorityFilter,
     labelFilter, setLabelFilter, availableLabels,
     currentPage, setCurrentPage, totalPages,
-    fetchTasks, updateTaskStatus, deleteTask,
+    deleteTask,
   } = useTasks();
 
   const [deleteTarget, setDeleteTarget] = useState(null);

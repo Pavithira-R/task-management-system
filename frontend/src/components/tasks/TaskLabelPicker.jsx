@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import labelService from '../../services/labelService';
-import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../utils/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 import { LabelChip } from './LabelChips';
 import { LABEL_COLORS, toLabelList } from '../../utils/labels';
 

@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import commentService from '../../services/commentService';
-import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../utils/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 import ConfirmModal from '../ConfirmModal';
 
 export default function CommentSection({ taskId }) {
@@ -17,23 +17,22 @@ export default function CommentSection({ taskId }) {
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [commentToDelete, setCommentToDelete] = useState(null);
 
-  const fetchComments = async () => {
-    try {
-      setLoading(true);
-      const res = await commentService.getCommentsForTask(taskId);
-      if (res.success) {
-        setComments(res.data);
-      }
-    } catch (err) {
-      console.error('Error fetching comments:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // The loader shows only on first load; later refreshes update the list in place
+  const fetchComments = useCallback(
+    () =>
+      commentService
+        .getCommentsForTask(taskId)
+        .then((res) => {
+          if (res.success) setComments(res.data);
+        })
+        .catch((err) => console.error('Error fetching comments:', err))
+        .finally(() => setLoading(false)),
+    [taskId]
+  );
 
   useEffect(() => {
     fetchComments();
-  }, [taskId]);
+  }, [fetchComments]);
 
   const handleSendComment = async (e) => {
     e.preventDefault();

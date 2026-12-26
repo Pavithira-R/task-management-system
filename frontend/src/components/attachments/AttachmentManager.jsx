@@ -1,8 +1,8 @@
-import { useState, useEffect, useId, useRef } from 'react';
+import { useState, useEffect, useCallback, useId, useRef } from 'react';
 import attachmentService from '../../services/attachmentService';
 import projectService from '../../services/projectService';
-import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../utils/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 import { subscribeToNotifications } from '../../services/socket';
 import ConfirmModal from '../ConfirmModal';
 
@@ -23,30 +23,23 @@ export default function AttachmentManager({ taskId, projectId }) {
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [attachmentToDelete, setAttachmentToDelete] = useState(null);
 
-  const fetchAttachments = async () => {
-    try {
-      setLoading(true);
-      let res;
-      if (projectId) {
-        res = await projectService.getAttachments(projectId);
-      } else {
-        res = await attachmentService.getTaskAttachments(taskId);
-      }
-      if (res.success) {
-        setAttachments(res.data);
-      }
-    } catch (err) {
-      console.error('Error fetching attachments:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // The loader shows only on first load; later refreshes update the list in place
+  const fetchAttachments = useCallback(
+    () =>
+      (projectId ? projectService.getAttachments(projectId) : attachmentService.getTaskAttachments(taskId))
+        .then((res) => {
+          if (res.success) setAttachments(res.data);
+        })
+        .catch((err) => console.error('Error fetching attachments:', err))
+        .finally(() => setLoading(false)),
+    [taskId, projectId]
+  );
 
   useEffect(() => {
     if (taskId || projectId) {
       fetchAttachments();
     }
-  }, [taskId, projectId]);
+  }, [taskId, projectId, fetchAttachments]);
 
   // Subscribe to real-time socket events for new attachments
   useEffect(() => {
@@ -56,7 +49,7 @@ export default function AttachmentManager({ taskId, projectId }) {
       }
     });
     return () => unsubscribe();
-  }, [taskId]);
+  }, [taskId, fetchAttachments]);
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {

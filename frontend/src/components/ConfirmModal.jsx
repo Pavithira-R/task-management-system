@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function ConfirmModal({ isOpen, title, message, onConfirm, onCancel, confirmText = "Confirm", cancelText = "Cancel", isDestructive = false }) {
   if (!isOpen) return null;
 

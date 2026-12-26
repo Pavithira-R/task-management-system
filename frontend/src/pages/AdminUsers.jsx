@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import adminService from '../services/adminService';
-import { useToast } from '../utils/ToastContext';
+import { useToast } from '../hooks/useToast';
 import ConfirmModal from '../components/ConfirmModal';
+import { formatDate } from '../utils/helpers';
 
 const CustomRoleSelect = ({ value, onChange, disabled, variant = 'form' }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -81,21 +82,20 @@ export default function AdminUsers() {
   });
 
   // Access Requests and Logging States
-  const [activeTab, setActiveTab] = useState(() => {
-    const params = new URLSearchParams(location.search);
-    return params.get('tab') === 'requests' ? 'requests' : 'users';
-  });
+  const urlTab = new URLSearchParams(location.search).get('tab');
+  const [activeTab, setActiveTab] = useState(urlTab === 'requests' ? 'requests' : 'users');
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const tab = params.get('tab');
-    if (tab === 'requests' || tab === 'users') {
-      setActiveTab(tab);
+  // Follow ?tab=users / ?tab=requests when the link changes (e.g. from a notification)
+  const [syncedUrlTab, setSyncedUrlTab] = useState(urlTab);
+  if (urlTab !== syncedUrlTab) {
+    setSyncedUrlTab(urlTab);
+    if (urlTab === 'requests' || urlTab === 'users') {
+      setActiveTab(urlTab);
     }
-  }, [location.search]);
+  }
 
   const [requests, setRequests] = useState([]);
-  const [requestsLoading, setRequestsLoading] = useState(false);
+  const [requestsLoading, setRequestsLoading] = useState(true);
   const [approveModalOpen, setApproveModalOpen] = useState(false);
   const [requestToApprove, setRequestToApprove] = useState(null);
   const [approveRoleId, setApproveRoleId] = useState('3'); // Default Collaborator
@@ -109,64 +109,50 @@ export default function AdminUsers() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdCredentials, setCreatedCredentials] = useState(null); // { name, email, tempPassword }
 
+  // The search box only applies when submitted, not on every keystroke
+  const [appliedSearch, setAppliedSearch] = useState('');
+
   // Load users list
-  const fetchUsers = async () => {
-    setIsLoading(true);
-    try {
-      const activeFilter = statusFilter === 'all' ? null : statusFilter === 'active';
-      const data = await adminService.getUsersList(searchTerm, activeFilter);
-      if (data.success) {
-        setUsers(data.data);
-      }
-    } catch (error) {
-      console.error('Error fetching users:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const fetchUsers = useCallback(() => {
+    const activeFilter = statusFilter === 'all' ? null : statusFilter === 'active';
+    return adminService
+      .getUsersList(appliedSearch, activeFilter)
+      .then((data) => {
+        if (data.success) setUsers(data.data);
+      })
+      .catch((error) => console.error('Error fetching users:', error))
+      .finally(() => setIsLoading(false));
+  }, [appliedSearch, statusFilter]);
 
-  // Load access requests list
-  const fetchRequests = async () => {
-    setRequestsLoading(true);
-    try {
-      const data = await adminService.getRegistrationRequests();
-      if (data.success) {
-        setRequests(data.data.filter(r => r.status === 'PENDING'));
-      }
-    } catch (error) {
-      console.error('Error fetching registration requests:', error);
-    } finally {
-      setRequestsLoading(false);
-    }
-  };
+  // Load pending access requests (also keeps the tab badge up to date)
+  const fetchRequests = useCallback(
+    () =>
+      adminService
+        .getRegistrationRequests()
+        .then((data) => {
+          if (data.success) setRequests(data.data.filter(r => r.status === 'PENDING'));
+        })
+        .catch((error) => console.error('Error fetching registration requests:', error))
+        .finally(() => setRequestsLoading(false)),
+    []
+  );
 
-  // Run on tab changes & filter changes
   useEffect(() => {
-    if (activeTab === 'requests') {
-      fetchRequests();
-    } else {
-      fetchUsers();
-    }
-  }, [activeTab, statusFilter]);
+    fetchUsers();
+  }, [fetchUsers]);
 
-  // Sync request counts badge on mount
+  // Refresh requests on load and whenever the tab changes
   useEffect(() => {
-    const loadRequestsBadge = async () => {
-      try {
-        const data = await adminService.getRegistrationRequests();
-        if (data.success) {
-          setRequests(data.data.filter(r => r.status === 'PENDING'));
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    loadRequestsBadge();
-  }, []);
+    fetchRequests();
+  }, [activeTab, fetchRequests]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    fetchUsers();
+    if (searchTerm === appliedSearch) {
+      fetchUsers();
+    } else {
+      setAppliedSearch(searchTerm);
+    }
   };
 
   const handleRoleChange = async (userId, newRoleId) => {
@@ -224,29 +210,6 @@ export default function AdminUsers() {
         } catch (error) {
           console.error('Error activating user:', error);
           toast.error(error.response?.data?.message || 'Failed to activate user.');
-        } finally {
-          setConfirmModal(prev => ({ ...prev, isOpen: false }));
-        }
-      }
-    });
-  };
-
-  const handleDelete = (userId) => {
-    setConfirmModal({
-      isOpen: true,
-      title: 'Delete User',
-      message: 'Are you sure you want to permanently delete this user? This action cannot be undone.',
-      confirmText: 'Delete',
-      isDestructive: true,
-      onConfirm: async () => {
-        try {
-          const response = await adminService.deleteUser(userId);
-          if (response.success) {
-            setUsers(prev => prev.filter(u => u.id !== userId));
-          }
-        } catch (error) {
-          console.error('Error deleting user:', error);
-          toast.error(error.response?.data?.message || 'Failed to delete user.');
         } finally {
           setConfirmModal(prev => ({ ...prev, isOpen: false }));
         }
@@ -366,6 +329,8 @@ export default function AdminUsers() {
           </div>
           
           <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            {activeTab === 'users' && (
+            <>
             {/* Search Bar Form */}
             <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-60">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
@@ -390,6 +355,8 @@ export default function AdminUsers() {
               <option value="active">Active Only</option>
               <option value="deactivated">Deactivated Only</option>
             </select>
+            </>
+            )}
 
             {/* Add User Button */}
             <button
@@ -401,7 +368,92 @@ export default function AdminUsers() {
           </div>
         </div>
 
-        {/* Users Table Card */}
+        {/* Tabs */}
+        <div className="flex border-b border-gray-100 dark:border-slate-700" role="tablist">
+          {[
+            { key: 'users', label: '👤 Users' },
+            { key: 'requests', label: '✉️ Access Requests' },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`py-3 px-6 font-bold text-[14px] border-b-2 -mb-px transition-colors cursor-pointer ${
+                activeTab === tab.key
+                  ? 'border-[#118B95] text-[#118B95]'
+                  : 'border-transparent text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300'
+              }`}
+            >
+              {tab.label}
+              {tab.key === 'requests' && requests.length > 0 && (
+                <span className="ml-2 bg-rose-500 text-white rounded-full px-2 py-0.5 text-[10px] font-bold">
+                  {requests.length}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'requests' ? (
+          /* Access Requests Card */
+          <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden mt-1 transition-colors">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-gray-50/50 dark:bg-slate-900/50 border-b border-gray-100 dark:border-slate-700 text-[11px] uppercase tracking-wider text-gray-400 dark:text-slate-500 font-bold">
+                    <th className="px-6 py-4">Requester Details</th>
+                    <th className="px-6 py-4">Submitted</th>
+                    <th className="px-6 py-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
+                  {requestsLoading ? (
+                    <tr>
+                      <td colSpan="3" className="px-6 py-12 text-center text-gray-400 text-[14px] font-medium">Loading requests...</td>
+                    </tr>
+                  ) : requests.length === 0 ? (
+                    <tr>
+                      <td colSpan="3" className="px-6 py-12 text-center text-gray-400 dark:text-slate-500 text-[14px] font-medium">No pending access requests.</td>
+                    </tr>
+                  ) : (
+                    requests.map((r) => (
+                      <tr key={r.id} className="hover:bg-gray-50/30 dark:hover:bg-slate-700/30 transition-colors">
+                        <td className="px-6 py-4">
+                          <div className="font-bold text-indigo-950 dark:text-white text-[14px]">{r.name}</div>
+                          <div className="text-gray-500 dark:text-slate-400 text-[13px]">{r.email}</div>
+                        </td>
+                        <td className="px-6 py-4 text-[13px] text-gray-500 dark:text-slate-400">
+                          {formatDate(r.createdAt)}
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <div className="flex items-center justify-end gap-3">
+                            <button
+                              type="button"
+                              onClick={() => openApproveModal(r)}
+                              className="text-[13px] font-bold text-emerald-600 hover:text-emerald-800 transition-colors cursor-pointer"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRejectRequest(r.id)}
+                              className="text-[13px] font-bold text-rose-600 hover:text-rose-800 transition-colors cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+        /* Users Table Card */
         <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden mt-1 transition-colors">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -468,6 +520,7 @@ export default function AdminUsers() {
             </table>
           </div>
         </div>
+        )}
 
         {/* Create User Modal */}
         {isModalOpen && (

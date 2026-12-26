@@ -2,9 +2,9 @@
  * App.jsx — Root application entry point
  */
 import { BrowserRouter as Router } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { ToastProvider } from './utils/ToastContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthProvider';
+import { ToastProvider } from './context/ToastProvider';
+import { ThemeProvider } from './context/ThemeProvider';
 import AppRoutes from './routes/AppRoutes';
 import SplashIntro from './components/SplashIntro';
 import { useState } from 'react';

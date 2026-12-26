@@ -6,7 +6,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import taskService from '../../services/taskService';
 import TaskForm from '../../components/tasks/TaskForm';
 import DashboardLayout from '../../components/DashboardLayout';
-import { useToast } from '../../utils/ToastContext';
+import { useToast } from '../../hooks/useToast';
 
 export default function CreateTask() {
   const navigate = useNavigate();
