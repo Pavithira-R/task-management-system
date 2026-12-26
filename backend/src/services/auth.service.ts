@@ -186,8 +186,10 @@ export class AuthService {
       where: { email: email.toLowerCase() },
     });
 
-    if (!user) {
-      throw new AppError('User not found', 404);
+    // Respond the same way whether or not the account exists, so the reply cannot be used
+    // to find out which emails are registered. Deactivated accounts do not get a code either.
+    if (!user || user.status !== UserStatus.ACTIVE) {
+      return;
     }
 
     // Generate 6-digit OTP

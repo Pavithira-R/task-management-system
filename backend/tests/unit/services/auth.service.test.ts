@@ -153,6 +153,19 @@ describe('AuthService', () => {
       expect(sendEmail).toHaveBeenCalledWith('Jane Smith', 'jane@example.com', data.resetToken);
     });
 
+    it.each([
+      ['an unknown email', null],
+      ['a deactivated account', { status: UserStatus.INACTIVE }],
+    ])('quietly does nothing for %s', async (_case, user) => {
+      const sendEmail = vi.spyOn(EmailService, 'sendForgotPasswordEmail').mockResolvedValue(undefined as never);
+      prismaMock.user.findUnique.mockResolvedValue(user && { ...activeUser(), ...user });
+
+      await expect(AuthService.forgotPassword('someone@example.com')).resolves.toBeUndefined();
+
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+      expect(sendEmail).not.toHaveBeenCalled();
+    });
+
     it('requires an email', async () => {
       await expect(AuthService.forgotPassword('')).rejects.toMatchObject({ statusCode: 400 });
     });

@@ -46,7 +46,7 @@ export default function ForgotPassword() {
     setIsLoading(true);
     try {
       await api.post('/auth/forgot-password', { email });
-      setSuccess('Verification code sent to your email.');
+      setSuccess('If an account exists for this email, a verification code has been sent to it.');
       setStep(2);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to send verification code.');

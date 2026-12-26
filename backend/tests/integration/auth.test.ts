@@ -25,5 +25,15 @@ describe('password reset API', () => {
       expect(res.text).not.toContain(code);
       expect(EmailService.sendForgotPasswordEmail).toHaveBeenCalledWith('Jane Smith', 'jane@example.com', code);
     });
+
+    it('gives the same reply for an email without an account', async () => {
+      prismaMock.user.findUnique.mockResolvedValueOnce(USER).mockResolvedValueOnce(null);
+
+      const known = await request(app).post('/api/auth/forgot-password').send({ email: 'jane@example.com' });
+      const unknown = await request(app).post('/api/auth/forgot-password').send({ email: 'nobody@example.com' });
+
+      expect(unknown.status).toBe(known.status);
+      expect(unknown.body).toEqual(known.body);
+    });
   });
 });
