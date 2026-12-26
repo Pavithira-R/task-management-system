@@ -43,7 +43,7 @@ export default function TaskList() {
     priorityFilter, setPriorityFilter,
     labelFilter, setLabelFilter, availableLabels,
     currentPage, setCurrentPage, totalPages,
-    fetchTasks, updateTaskStatus, deleteTask,
+    deleteTask,
   } = useTasks();
 
   const [deleteTarget, setDeleteTarget] = useState(null);

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext();
 
@@ -15,7 +15,7 @@ export const ThemeProvider = ({ children }) => {
         return savedTheme === 'dark';
       }
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    } catch (e) {
+    } catch {
       return false;
     }
   });

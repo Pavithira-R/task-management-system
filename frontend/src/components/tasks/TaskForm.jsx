@@ -3,7 +3,6 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import projectService from '../../services/projectService';
-import taskService from '../../services/taskService';
 import { useAuth } from '../../context/AuthContext';
 
 const STATUSES = [

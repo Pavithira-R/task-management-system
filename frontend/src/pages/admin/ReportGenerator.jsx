@@ -90,7 +90,7 @@ export default function ReportGenerator() {
     try {
       const payload = {
         entity,
-        filters: Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== 'ALL'))
+        filters: Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== 'ALL'))
       };
       const res = await api.post('/reports/generate', payload);
       setData(res.data.data);
@@ -118,7 +118,7 @@ export default function ReportGenerator() {
     
     // Format Filters for display
     const activeFilters = Object.entries(filters)
-      .filter(([_, v]) => v !== 'ALL')
+      .filter(([, v]) => v !== 'ALL')
       .map(([k, v]) => `${k.toUpperCase()}: ${v}`)
       .join(', ');
     if (activeFilters) {

@@ -280,7 +280,6 @@ export default function Dashboard() {
               </div>
               <div className="ml-12 flex-1 flex items-end justify-between gap-2 h-full">
                 {(() => {
-                  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
                   const data = [0, 0, 0, 0, 0, 0, 0];
                   const today = new Date();
                   metrics.allTasks?.forEach(t => {
@@ -322,7 +321,6 @@ export default function Dashboard() {
                 {(() => {
                   const completedPct = metrics.totalTasks > 0 ? Math.round((metrics.completedTasks / metrics.totalTasks) * 100) : 0;
                   const inProgressPct = metrics.totalTasks > 0 ? Math.round((metrics.inProgressTasks / metrics.totalTasks) * 100) : 0;
-                  const todoPct = metrics.totalTasks > 0 ? Math.round((metrics.todoTasks / metrics.totalTasks) * 100) : 0;
                   return (
                     <>
                       <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">

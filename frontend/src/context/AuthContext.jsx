@@ -68,7 +68,7 @@ export function AuthProvider({ children }) {
         await fetchMe(newToken);
         return newToken;
       }
-    } catch (error) {
+    } catch {
       console.warn('Session refresh failed (no active session)');
     } finally {
       setLoading(false);
